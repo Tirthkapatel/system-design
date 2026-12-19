@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Niyam — How It Works</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #06101f; --panel: #0b1a2e; --panel2: #0e2138; --line: #1c3a5a;
+    --ink: #eaf2fb; --muted: #93a9c4; --teal: #2dd4bf; --gold: #f5c04e;
+    --red: #f87171; --green: #4ade80;
+  }
+  body { background: var(--bg); color: var(--ink); font-family: "Segoe UI", system-ui, -apple-system, sans-serif; min-height: 100vh; }
+  a { color: var(--teal); }
+
+  header {
+    display: flex; align-items: center; gap: 14px; padding: 14px 20px;
+    border-bottom: 1px solid var(--line); background: rgba(11,26,46,.85);
+    position: sticky; top: 0; z-index: 20; backdrop-filter: blur(6px);
+  }
+  header .logo { font-size: 26px; }
+  header h1 { font-size: 19px; font-weight: 800; letter-spacing: .2px; }
+  header h1 span { color: var(--teal); }
+  header .sub { color: var(--muted); font-size: 12.5px; }
+  header .spacer { flex: 1; }
+  header a.back {
+    color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 600;
+    border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; background: var(--panel2);
+  }
+  header a.back:hover { border-color: var(--teal); color: var(--teal); }
+  #progressWrap { height: 5px; background: #10263f; }
+  #progressBar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--teal), var(--gold)); transition: width .45s ease; }
+
+  .layout { display: grid; grid-template-columns: 272px 1fr 340px; gap: 0; min-height: calc(100vh - 110px); }
+
+  /* ---------- Sidebar ---------- */
+  nav#sidebar { border-right: 1px solid var(--line); padding: 16px 12px 90px; overflow-y: auto; max-height: calc(100vh - 70px); position: sticky; top: 70px; }
+  nav#sidebar .sideTitle { font-size: 11px; letter-spacing: 2px; color: var(--muted); font-weight: 700; padding: 2px 10px 10px; }
+  .chapter { margin-bottom: 6px; }
+  .chapter > button {
+    width: 100%; text-align: left; background: none; border: none; color: var(--ink);
+    font: inherit; font-size: 14.5px; font-weight: 700; padding: 10px; border-radius: 10px;
+    cursor: pointer; display: flex; align-items: center; gap: 9px;
+  }
+  .chapter > button:hover { background: var(--panel2); }
+  .chapter .cnum {
+    width: 24px; height: 24px; border-radius: 8px; background: var(--panel2);
+    border: 1px solid var(--line); color: var(--gold); font-size: 12.5px; font-weight: 800;
+    display: grid; place-items: center; flex: none;
+  }
+  .chapter .chev { margin-left: auto; color: var(--muted); transition: transform .25s; font-size: 12px; }
+  .chapter.open .chev { transform: rotate(90deg); }
+  .lessons { display: none; padding: 2px 0 8px 20px; }
+  .chapter.open .lessons { display: block; }
+  .lessonBtn {
+    width: 100%; text-align: left; background: none; border: none; color: var(--muted);
+    font: inherit; font-size: 13.5px; padding: 8px 10px; border-radius: 9px; cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .lessonBtn:hover { background: var(--panel2); color: var(--ink); }
+  .lessonBtn.active { background: rgba(45,212,191,.14); color: var(--teal); font-weight: 700; }
+  .lessonBtn .tick { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--line); flex: none; display: grid; place-items: center; font-size: 10px; color: transparent; }
+  .lessonBtn.done .tick { background: var(--teal); border-color: var(--teal); color: #04241f; font-weight: 900; }
+
+  /* ---------- Center stage ---------- */
+  main#stage { padding: 22px 22px 110px; display: flex; flex-direction: column; align-items: center; }
+  #crumb { align-self: flex-start; color: var(--muted); font-size: 12.5px; font-weight: 600; letter-spacing: .4px; }
+  #crumb b { color: var(--gold); }
+  #stageTitle { align-self: flex-start; font-size: 26px; font-weight: 800; margin: 6px 0 4px; }
+  #stageTag { align-self: flex-start; color: var(--teal); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.6px; margin-bottom: 14px; }
+  #diagramCard {
+    width: 100%; max-width: 760px; background: radial-gradient(700px 420px at 50% 0%, #0d2440, var(--panel));
+    border: 1px solid var(--line); border-radius: 22px; padding: 10px;
+  }
+  svg#diagram { width: 100%; height: auto; display: block; }
+  .wire { stroke: #274b70; stroke-width: 2.5; fill: none; stroke-dasharray: 6 7; }
+  .wire.hot { stroke: var(--teal); stroke-dasharray: none; }
+  .node rect { fill: #0e2138; stroke: #2a4d75; stroke-width: 2; transition: all .35s; }
+  .node text { fill: var(--ink); font-weight: 700; }
+  .node .small { fill: var(--muted); font-weight: 500; }
+  .node.on rect { stroke: var(--teal); fill: #0c2f33; filter: drop-shadow(0 0 14px rgba(45,212,191,.55)); }
+  .node.gold rect { stroke: var(--gold); fill: #33270c; filter: drop-shadow(0 0 14px rgba(245,192,78,.55)); }
+  .node.dim { opacity: .38; }
+  .node { transition: opacity .35s; }
+  #dot { fill: var(--gold); filter: drop-shadow(0 0 8px rgba(245,192,78,.9)); }
+  #caption {
+    max-width: 760px; width: 100%; margin-top: 16px; background: var(--panel);
+    border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 14px;
+    padding: 14px 18px; font-size: 15.5px; line-height: 1.65; color: #d7e5f5;
+  }
+  #caption b { color: var(--gold); }
+
+  /* ---------- Right card ---------- */
+  aside#card { border-left: 1px solid var(--line); padding: 20px 18px 110px; position: sticky; top: 70px; max-height: calc(100vh - 70px); overflow-y: auto; }
+  .stepCard { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+  .stepCard .kicker { font-size: 11px; letter-spacing: 2px; color: var(--muted); font-weight: 800; }
+  .stepCard h2 { font-size: 20px; margin: 7px 0 10px; line-height: 1.3; }
+  .stepCard p { color: #c9d9ec; font-size: 14.5px; line-height: 1.7; }
+  .learn { margin-top: 18px; }
+  .learn h3 { font-size: 12px; letter-spacing: 1.8px; color: var(--muted); font-weight: 800; margin-bottom: 10px; }
+  .learn li { list-style: none; display: flex; gap: 10px; padding: 7px 0; font-size: 14px; color: var(--muted); align-items: flex-start; }
+  .learn li .box { width: 19px; height: 19px; border-radius: 6px; border: 1.5px solid var(--line); flex: none; display: grid; place-items: center; font-size: 12px; color: transparent; margin-top: 1px; }
+  .learn li.checked { color: var(--ink); }
+  .learn li.checked .box { background: var(--green); border-color: var(--green); color: #052e12; font-weight: 900; }
+  .learn li.current { color: var(--teal); font-weight: 700; }
+
+  /* ---------- Bottom bar ---------- */
+  footer#player {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    background: rgba(8,20,37,.94); border-top: 1px solid var(--line); backdrop-filter: blur(8px);
+    display: flex; align-items: center; gap: 14px; padding: 13px 20px;
+  }
+  .navBtn {
+    font: inherit; font-weight: 800; font-size: 14.5px; cursor: pointer; border-radius: 999px;
+    padding: 11px 22px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink);
+  }
+  .navBtn:hover:not(:disabled) { border-color: var(--teal); }
+  .navBtn:disabled { opacity: .35; cursor: default; }
+  .navBtn.next { background: var(--teal); color: #04241f; border-color: var(--teal); }
+  .navBtn.next:hover:not(:disabled) { background: #5eead4; }
+  #pills { flex: 1; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--line);
+    background: var(--panel2); color: var(--muted); font: inherit; font-weight: 800; font-size: 13px; cursor: pointer;
+  }
+  .pill.seen { border-color: var(--teal); color: var(--teal); }
+  .pill.now { background: var(--gold); border-color: var(--gold); color: #3a2a02; transform: scale(1.14); }
+  #lessonCount { color: var(--muted); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+
+  #mobileChips { display: none; }
+  @media (max-width: 1020px) {
+    .layout { grid-template-columns: 1fr; }
+    nav#sidebar { display: none; }
+    aside#card { border-left: none; position: static; max-height: none; padding-top: 4px; }
+    main#stage { padding-bottom: 26px; }
+    #mobileChips {
+      display: flex; gap: 8px; overflow-x: auto; padding: 12px 14px 4px; scrollbar-width: none;
+    }
+    #mobileChips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: none; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--panel2); color: var(--muted);
+    }
+    .chip.active { background: rgba(45,212,191,.16); color: var(--teal); border-color: var(--teal); }
+    #lessonCount { display: none; }
+    .navBtn { padding: 11px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🪔</div>
+  <div>
+    <h1>Daily Niyam <span>— How It Works</span></h1>
+    <div class="sub">Phone se server tak, step by step samjho</div>
+  </div>
+  <div class="spacer"></div>
+  <a class="back" href="index.html">← 3D System Design</a>
+</header>
+<div id="progressWrap"><div id="progressBar"></div></div>
+<div id="mobileChips"></div>
+
+<div class="layout">
+  <nav id="sidebar"><div class="sideTitle">CHAPTERS</div><div id="chapterList"></div></nav>
+
+  <main id="stage">
+    <div id="crumb"></div>
+    <div id="stageTag"></div>
+    <div id="stageTitle"></div>
+    <div id="diagramCard">
+      <svg id="diagram" viewBox="0 0 740 460" role="img" aria-label="Daily Niyam system diagram">
+        <!-- wires -->
+        <path id="w-phone-internet" class="wire" d="M185 140 H300"/>
+        <path id="w-internet-server" class="wire" d="M440 140 H555"/>
+        <path id="w-server-db" class="wire" d="M625 190 V300"/>
+        <path id="w-server-firebase" class="wire" d="M570 185 C 500 250, 460 300, 445 330"/>
+        <path id="w-firebase-phone" class="wire" d="M300 355 C 220 330, 160 260, 135 195"/>
+        <path id="w-worker-server" class="wire" d="M185 355 C 300 420, 500 420, 600 380"/>
+        <!-- nodes -->
+        <g class="node" id="n-phone">
+          <rect x="35" y="85" width="150" height="110" rx="18"/>
+          <text x="110" y="128" text-anchor="middle" font-size="30">📱</text>
+          <text x="110" y="158" text-anchor="middle" font-size="16">Phone App</text>
+          <text x="110" y="178" text-anchor="middle" font-size="11.5" class="small">Daily Niyam APK</text>
+        </g>
+        <g class="node" id="n-internet">
+          <rect x="300" y="95" width="140" height="90" rx="45"/>
+          <text x="370" y="132" text-anchor="middle" font-size="26">🌐</text>
+          <text x="370" y="160" text-anchor="middle" font-size="15">Internet</text>
+        </g>
+        <g class="node" id="n-server">
+          <rect x="555" y="85" width="150" height="110" rx="18"/>
+          <text x="630" y="128" text-anchor="middle" font-size="30">⚙️</text>
+          <text x="630" y="158" text-anchor="middle" font-size="16">Vercel Server</text>
+          <text x="630" y="178" text-anchor="middle" font-size="11.5" class="small">the brain</text>
+        </g>
+        <g class="node" id="n-db">
+          <rect x="555" y="300" width="150" height="110" rx="18"/>
+          <text x="630" y="343" text-anchor="middle" font-size="30">🗄️</text>
+          <text x="630" y="373" text-anchor="middle" font-size="16">Turso DB</text>
+          <text x="630" y="393" text-anchor="middle" font-size="11.5" class="small">all data lives here</text>
+        </g>
+        <g class="node" id="n-firebase">
+          <rect x="300" y="315" width="150" height="95" rx="18"/>
+          <text x="375" y="353" text-anchor="middle" font-size="28">🔔</text>
+          <text x="375" y="381" text-anchor="middle" font-size="15">Firebase</text>
+          <text x="375" y="399" text-anchor="middle" font-size="11.5" class="small">push postman</text>
+        </g>
+        <g class="node" id="n-worker">
+          <rect x="35" y="315" width="150" height="95" rx="18"/>
+          <text x="110" y="353" text-anchor="middle" font-size="28">🎙️</text>
+          <text x="110" y="381" text-anchor="middle" font-size="15">Voice Worker</text>
+          <text x="110" y="399" text-anchor="middle" font-size="11.5" class="small">makes voice clips</text>
+        </g>
+        <circle id="dot" r="8" cx="-30" cy="-30"/>
+      </svg>
+    </div>
+    <div id="caption"></div>
+  </main>
+
+  <aside id="card">
+    <div class="stepCard">
+      <div class="kicker" id="stepKicker"></div>
+      <h2 id="stepTitle"></h2>
+      <p id="stepText"></p>
+      <div class="learn">
+        <h3>YOU'LL LEARN</h3>
+        <ul id="learnList"></ul>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<footer id="player">
+  <button class="navBtn" id="prevBtn">← Previous</button>
+  <div id="pills"></div>
+  <div id="lessonCount"></div>
+  <button class="navBtn next" id="nextBtn">Next →</button>
+</footer>
+
+<script>
+"use strict";
+/* ============================================================
+   Daily Niyam explainer — all content is data.
+   scene: { on:[nodeIds glowing teal], gold:[nodeIds glowing gold],
+            wires:[wireIds lit], dot:"wireId" (dot travels) or null }
+   Nodes: phone, internet, server, db, firebase, worker
+   Wires: phone-internet, internet-server, server-db,
+          server-firebase, firebase-phone, worker-server
+   ============================================================ */
+const CHAPTERS = [
+{
+  title: "The Big Picture", icon: "🪔",
+  lessons: [
+    { title: "What is Daily Niyam?", steps: [
+      { title: "Ek chhota sa saathi", tag: "Start here",
+        text: "Daily Niyam ek app hai jo har din ke niyam — mangala, dhyan, katha, dandvat — yaad rakhne me madad karta hai. Roz report bharo, aur apni progress dekho.",
+        scene: { on:["phone"], gold:[], wires:[], dot:null } },
+      { title: "Sirf phone par nahi hai", tag: "Big idea",
+        text: "App akela kaam nahi karta. Phone ke peeche ek poori team hai — internet, ek server, ek database, aur notification bhejne wala system. Ye lesson usi team se milwata hai.",
+        scene: { on:["phone","internet","server","db","firebase","worker"], gold:[], wires:["phone-internet","internet-server","server-db","server-firebase","firebase-phone","worker-server"], dot:null } },
+      { title: "Har hisse ka ek kaam", tag: "Teamwork",
+        text: "Phone dikhata hai, server sochta hai, database yaad rakhta hai, Firebase khabar pahuchata hai. Jaise mandir me har sevak ka apna kaam hota hai, waise hi yahan bhi.",
+        scene: { on:[], gold:["phone","server","db","firebase"], wires:[], dot:null } },
+      { title: "Aage kya seekhoge", tag: "Roadmap",
+        text: "Hum ek report ka safar follow karenge — Save button se lekar database tak. Phir notifications, voice reminders aur safety bhi samjhenge. Chalo shuru karte hain!",
+        scene: { on:["phone"], gold:["server"], wires:["phone-internet","internet-server"], dot:"phone-internet" } },
+    ]},
+    { title: "Phone to Server Journey", steps: [
+      { title: "Tum Save dabate ho", tag: "Step 1",
+        text: "Report bhar kar Save dabate hi phone ek chhota sa packet banata hai — aaj ki date, kaun se niyam hue, kitne minute bhajan. Bas itna hi, halka phulka.",
+        scene: { on:[], gold:["phone"], wires:[], dot:null } },
+      { title: "Packet internet par nikalta hai", tag: "Step 2",
+        text: "Ye packet internet ke raaste server ki taraf daudta hai. Mobile data ho ya Wi-Fi, raasta wahi hai. Aam taur par ye safar ek second se bhi kam ka hota hai.",
+        scene: { on:["phone","internet"], gold:[], wires:["phone-internet"], dot:"phone-internet" } },
+      { title: "Server packet kholta hai", tag: "Step 3",
+        text: "Server packet khol kar check karta hai — ye user kaun hai, report sahi hai ya nahi, edit ka time bacha hai ya nahi. Sab theek ho to aage badhta hai.",
+        scene: { on:["internet"], gold:["server"], wires:["internet-server"], dot:"internet-server" } },
+      { title: "Database me likh diya", tag: "Step 4",
+        text: "Server report ko database me hamesha ke liye likh deta hai. Ab phone band bhi ho jaye, report safe hai — kyunki asal copy server ke paas hai.",
+        scene: { on:["server"], gold:["db"], wires:["server-db"], dot:"server-db" } },
+      { title: "Jawab wapas aata hai", tag: "Step 5",
+        text: "Server phone ko bolta hai — ho gaya! Phone par 'Saved' dikhta hai aur Maharaj khush wala reaction aata hai. Poora safar khatm, sirf kuch pal me.",
+        scene: { on:["server","internet"], gold:["phone"], wires:["internet-server","phone-internet"], dot:"internet-server" } },
+    ]},
+  ]
+},
+{
+  title: "The Phone App", icon: "📱",
+  lessons: [
+    { title: "Report Screen", steps: [
+      { title: "Din ke teen hisse", tag: "Report screen",
+        text: "Report screen subah, din aur raat ke niyamo me banti hai. Mangala aur dhyan subah, katha din me, chesta raat ko — bilkul din ke kram jaisa.",
+        scene: { on:[], gold:["phone"], wires:[], dot:null } },
+      { title: "Haan, na, ya aadha", tag: "Yes / No",
+        text: "Har niyam par Haan ya Na chuno. Kuch niyam ginti wale hain — dandvat kitne, bhajan kitne minute. Bhajan ka matlab hai likha hua samay, koi recording nahi hoti.",
+        scene: { on:["phone"], gold:[], wires:[], dot:null } },
+      { title: "Percentage khud banta hai", tag: "Progress",
+        text: "Jaise-jaise niyam tick hote hain, upar percentage badhta hai. 100% ho jaye to phoolon ki baarish hoti hai — din me ek baar, khaas pal ke liye.",
+        scene: { on:["phone"], gold:[], wires:[], dot:null } },
+      { title: "12 ghante ka edit time", tag: "Rule",
+        text: "Galti ho jaye to 12 ghante ke andar report sudhaar sakte ho. Uske baad report pakki ho jati hai, taaki purani report se chhed-chhad na ho.",
+        scene: { on:["phone"], gold:["server"], wires:["phone-internet","internet-server"], dot:null } },
+    ]},
+    { title: "The Save Button", steps: [
+      { title: "Save dabate hi kya hota hai", tag: "Save",
+        text: "Save dabane par app pehle phone me hi report ki copy rakh leta hai, phir server ko bhejta hai. Isliye Save turant mehsoos hota hai, intezaar nahi karna padta.",
+        scene: { on:[], gold:["phone"], wires:[], dot:null } },
+      { title: "Server ko bhejna", tag: "Sending",
+        text: "Phir report internet se server tak jati hai. Server use database me likh kar 'ho gaya' ka jawab bhejta hai. Tabhi Save pakka mana jata hai.",
+        scene: { on:["phone","internet","server"], gold:["db"], wires:["phone-internet","internet-server","server-db"], dot:"internet-server" } },
+      { title: "Agar net na ho to?", tag: "No internet",
+        text: "Net band ho to app sach bolta hai — report phone me rakhi hai, server tak nahi pahuchi. Net aate hi dobara bhej sakte ho. Jhootha 'Saved' kabhi nahi dikhta.",
+        scene: { on:["phone"], gold:[], wires:[], dot:null } },
+      { title: "Ek din, ek report", tag: "No duplicates",
+        text: "Ek din ki sirf ek hi report banti hai. Dobara Save dabao to purani report hi update hoti hai, dusri copy nahi banti. Database ye niyam pakka rakhta hai.",
+        scene: { on:["server"], gold:["db"], wires:["server-db"], dot:"server-db" } },
+    ]},
+    { title: "Offline Cache", steps: [
+      { title: "Cache matlab jeb wali copy", tag: "Cache",
+        text: "Cache phone ke andar rakhi ek copy hai. App khulte hi pehle ye copy dikhti hai, isliye screen khali ya ghumti hui nahi lagti.",
+        scene: { on:[], gold:["phone"], wires:[], dot:null } },
+      { title: "Pehle purana, phir naya", tag: "Fast feel",
+        text: "Pehle jeb wali copy dikhao, peeche se server se taza data lao, phir chup-chaap badal do. User ko app hamesha tez lagta hai, loading kam dikhta hai.",
+        scene: { on:["phone","internet"], gold:["server"], wires:["phone-internet","internet-server"], dot:"phone-internet" } },
+      { title: "Har user ki apni copy", tag: "Privacy",
+        text: "Ek phone par do account ho to dono ki copy alag-alag rakhi jati hai. Ek ki report dusre ko kabhi nahi dikhti — ye niyam app pakka nibhata hai.",
+        scene: { on:["phone"], gold:[], wires:[], dot:null } },
+      { title: "Asal sach server par", tag: "Truth",
+        text: "Cache sirf dikhane ke liye hai. Asal sach hamesha database me hota hai. Phone badal lo, login karo — saari report wapas mil jayegi.",
+        scene: { on:["phone","internet","server"], gold:["db"], wires:["phone-internet","internet-server","server-db"], dot:null } },
+    ]},
+    { title: "Reminders on Phone", steps: [
+      { title: "Ghanti phone ke andar hai", tag: "Alarm",
+        text: "Roz raat 9 baje wali yaad aur niyam wali ghanti phone ke andar hi bajti hai. Iske liye internet ki zaroorat nahi — phone khud samay par jag jata hai.",
+        scene: { on:[], gold:["phone"], wires:[], dot:null } },
+      { title: "App band ho tab bhi", tag: "Closed app",
+        text: "App band kar do, tab bhi reminder aata hai. Phone ke system ko pehle se bata diya jata hai ki is samay ghanti bajani hai — jaise alarm clock set karna.",
+        scene: { on:["phone"], gold:[], wires:[], dot:null } },
+      { title: "Phone restart ho to?", tag: "Boot",
+        text: "Phone band karke chalu karo to app saari ghantiya dobara set kar deta hai. Isliye restart ke baad bhi reminder nahi chhootta.",
+        scene: { on:["phone"], gold:[], wires:[], dot:null } },
+      { title: "Smaran ki ghanti", tag: "Naam Smaran",
+        text: "Naam Smaran ke liye halki ghanti ki awaaz bhi phone se hi aati hai, chune hue samay par. Ye bhi bina internet ke chalta hai.",
+        scene: { on:["phone"], gold:[], wires:[], dot:null } },
+    ]},
+  ]
+},
+{
+  title: "The Server (Vercel)", icon: "⚙️",
+  lessons: [
+    { title: "API Actions", steps: [
+      { title: "Server ek daftar jaisa hai", tag: "Server",
+        text: "Vercel par chalne wala server ek daftar jaisa hai. Phone wahan chitthi bhejta hai — 'report save karo', 'meri history do', 'group banao' — aur jawab milta hai.",
+        scene: { on:["phone","internet"], gold:["server"], wires:["phone-internet","internet-server"], dot:"internet-server" } },
+      { title: "Har kaam ka ek naam", tag: "Actions",
+        text: "Har kaam ko 'action' kehte hain. App me 70 se zyada actions hain — login, report save, group join, notification bhejna, sab ke apne naam aur apne niyam.",
+        scene: { on:[], gold:["server"], wires:[], dot:null } },
+      { title: "Pehle pehchan, phir kaam", tag: "Check first",
+        text: "Har chitthi par pehle pehchan check hoti hai — ye user asal hai ya nahi. Bina pehchan ke server koi kaam nahi karta, chahe chitthi kitni bhi achhi likhi ho.",
+        scene: { on:["server"], gold:["db"], wires:["server-db"], dot:"server-db" } },
+      { title: "Galti par saaf jawab", tag: "Errors",
+        text: "Kuch galat ho to server saaf jawab bhejta hai aur app use aasan shabdo me dikhata hai. User ko technical uljhan nahi, seedha matlab milta hai.",
+        scene: { on:["server","internet"], gold:["phone"], wires:["internet-server","phone-internet"], dot:"internet-server" } },
+    ]},
+    { title: "Cold Start — Server Sleeping", steps: [
+      { title: "Server so bhi jata hai", tag: "Cold start",
+        text: "Free server hamesha jaaga nahi rehta. Kuch der koi na aaye to woh so jata hai, taaki bijli aur paisa bache. Ye Vercel ke free plan ki aadat hai.",
+        scene: { on:[], gold:["server"], wires:[], dot:null } },
+      { title: "Pehli chitthi par jaagta hai", tag: "Waking up",
+        text: "Soye server ko pehli chitthi mile to use jaagne me kuch second lagte hain. Ek baar humne naapa tha — 11 second! Isi liye kabhi Save slow lagta tha.",
+        scene: { on:["phone","internet"], gold:["server"], wires:["phone-internet","internet-server"], dot:"internet-server" } },
+      { title: "Jaaga server tez hai", tag: "Warm server",
+        text: "Jaag jaane ke baad wahi server aadhe second me jawab deta hai. Isliye dusri baar Save dabao to turant ho jata hai — server ab jaaga hua hai.",
+        scene: { on:["server"], gold:["db"], wires:["server-db"], dot:"server-db" } },
+      { title: "Halki jaanch, jaldi jaagna", tag: "The fix",
+        text: "Pehle server jaagte hi poori 22 table ki jaanch karta tha. Ab sirf ek chhoti query se pata chal jata hai sab theek hai — jaagna bahut halka ho gaya.",
+        scene: { on:[], gold:["server","db"], wires:["server-db"], dot:null } },
+      { title: "Har minute halki dastak", tag: "Keep warm",
+        text: "Ek chhota check har minute server ko halki dastak deta hai — 'koi voice clip banani hai?' Isse server zyada der sota hi nahi, aur app tez rehta hai.",
+        scene: { on:["worker"], gold:["server"], wires:["worker-server"], dot:"worker-server" } },
+    ]},
+    { title: "Auto-Retry", steps: [
+      { title: "Jawab na mile to?", tag: "Timeout",
+        text: "Kabhi server jaagne me der kar de to phone intezaar karke haar man leta tha aur 'server is taking too long' dikhta tha. User ko Retry dabana padta tha.",
+        scene: { on:["phone","internet"], gold:["server"], wires:["phone-internet","internet-server"], dot:null } },
+      { title: "Ab app khud dobara try karta hai", tag: "Auto-retry",
+        text: "Ab app khud ek baar chup-chaap dobara try karta hai. Tab tak server jaag chuka hota hai, kaam ho jata hai — user ko error dikhta hi nahi.",
+        scene: { on:["phone","internet"], gold:["server"], wires:["phone-internet","internet-server"], dot:"internet-server" } },
+      { title: "Sirf sahi galtiyo par", tag: "Smart retry",
+        text: "Dobara try sirf network ya server ki der par hota hai. Password galat ho to try nahi hota — woh galti dobara karne se theek nahi hogi.",
+        scene: { on:["phone"], gold:["server"], wires:["phone-internet","internet-server"], dot:null } },
+      { title: "User ko kuch naya nahi dikhta", tag: "No confusion",
+        text: "Screen, button, shabd — sab waise ke waise. Badlav sirf parde ke peeche hai. User ko bas itna lagta hai ki app tez ho gaya.",
+        scene: { on:[], gold:["phone"], wires:[], dot:null } },
+    ]},
+  ]
+},
+{
+  title: "The Database (Turso)", icon: "🗄️",
+  lessons: [
+    { title: "Tables — Almari ke Khaane", steps: [
+      { title: "Database ek almari hai", tag: "Database",
+        text: "Turso database ek badi almari jaisa hai. Usme alag-alag khaane hain, jinhe 'table' kehte hain — ek me users, ek me reports, ek me groups.",
+        scene: { on:[], gold:["db"], wires:[], dot:null } },
+      { title: "22 khaane, sab vyavasthit", tag: "Tables",
+        text: "Daily Niyam me 22 table hain — users, reports, groups, members, notifications, voice clips aur bhi. Har cheez apni jagah, isliye dhoondhna aasan hai.",
+        scene: { on:["server"], gold:["db"], wires:["server-db"], dot:null } },
+      { title: "Server hi almari kholta hai", tag: "Only server",
+        text: "Phone seedha database ko haath nahi lagata. Sirf server almari kholta hai, pehchan check karke. Isi liye koi dusre ki report nahi dekh sakta.",
+        scene: { on:["phone","internet","server"], gold:["db"], wires:["phone-internet","internet-server","server-db"], dot:"server-db" } },
+      { title: "Door hote hue bhi paas", tag: "Cloud",
+        text: "Database internet par rehta hai, kisi ek phone me nahi. Isliye phone kho jaye ya badal jaye, data safe rehta hai — naya phone, wahi report.",
+        scene: { on:["internet"], gold:["db"], wires:[], dot:null } },
+    ]},
+    { title: "Reports Stored", steps: [
+      { title: "Ek report, ek panna", tag: "One row",
+        text: "Har din ki report database me ek panna (row) hai — date, niyam ke jawab, bhajan ke minute, percentage. Saalo ki report bhi halki rehti hai.",
+        scene: { on:[], gold:["db"], wires:[], dot:null } },
+      { title: "History wahi se aati hai", tag: "History",
+        text: "History screen aur progress graph inhi panno se bante hain. Server purane panne padh kar phone ko bhejta hai, phone sundar graph bana deta hai.",
+        scene: { on:["db","server","internet"], gold:["phone"], wires:["server-db","internet-server","phone-internet"], dot:"internet-server" } },
+      { title: "PDF bhi wahi se", tag: "Export",
+        text: "Mahine ki PDF report bhi inhi panno se banti hai. Jo database me hai wahi PDF me — alag se kuch likhna nahi padta.",
+        scene: { on:["db"], gold:["phone"], wires:["server-db","internet-server","phone-internet"], dot:null } },
+      { title: "Ek saath do Save?", tag: "Race guard",
+        text: "Do phone se ek saath Save ho jaye to bhi report bigadti nahi. Database ek samay par ek hi likhai pakki karta hai — ye jaanch humne khud karke dekhi hai.",
+        scene: { on:["server"], gold:["db"], wires:["server-db"], dot:"server-db" } },
+    ]},
+    { title: "Groups & Members", steps: [
+      { title: "Group matlab sangat", tag: "Groups",
+        text: "Group me dost aur parivaar ek dusre ki progress dekh sakte hain. Database me group ka panna aur har member ka panna alag rakha jata hai.",
+        scene: { on:[], gold:["db"], wires:[], dot:null } },
+      { title: "Join karne par manzoori", tag: "Approval",
+        text: "Koi group join kare to pehle group ke admin ko manzoori deni padti hai. Bina manzoori ke koi andar nahi aata, report to door ki baat hai.",
+        scene: { on:["phone","internet","server"], gold:["db"], wires:["phone-internet","internet-server","server-db"], dot:"internet-server" } },
+      { title: "Report sirf dekh sakte ho", tag: "Read only",
+        text: "Member dusre ki report dekh sakta hai, badal nahi sakta. Badalne ka haq sirf usi user ko hai jiski report hai — server ye niyam har baar check karta hai.",
+        scene: { on:["server"], gold:["db"], wires:["server-db"], dot:null } },
+      { title: "Nayi report, sabko khabar", tag: "Group alert",
+        text: "Group me koi report bhare to baaki members ko turant khabar milti hai. Ye khabar Firebase ke raaste jati hai — agla chapter usi ka hai.",
+        scene: { on:["server"], gold:["firebase","phone"], wires:["server-firebase","firebase-phone"], dot:"firebase-phone" } },
+    ]},
+  ]
+},
+{
+  title: "Notifications", icon: "🔔",
+  lessons: [
+    { title: "Firebase Push", steps: [
+      { title: "Firebase ek postman hai", tag: "Push",
+        text: "App band ho tab bhi khabar pahuchane ke liye Google ka Firebase kaam karta hai. Server use chitthi deta hai, woh phone tak pahuncha deta hai.",
+        scene: { on:["server"], gold:["firebase"], wires:["server-firebase"], dot:"server-firebase" } },
+      { title: "Har phone ka pata", tag: "Token",
+        text: "Har phone ka ek khaas pata (token) hota hai jo server ke paas rakha hai. Chitthi par wahi pata likhta hai, isliye khabar sahi phone par hi jati hai.",
+        scene: { on:["firebase"], gold:["phone"], wires:["firebase-phone"], dot:"firebase-phone" } },
+      { title: "Tap karo, sahi jagah khule", tag: "Deep link",
+        text: "Notification par tap karte hi app seedha usi jagah khulta hai jahan ki khabar hai — group, report ya message. Idhar-udhar bhatakna nahi padta.",
+        scene: { on:["firebase"], gold:["phone"], wires:["firebase-phone"], dot:null } },
+      { title: "Turant, bina intezaar", tag: "Instant",
+        text: "Group report, admin ka message, support ka jawab — sab turant aata hai. Server chitthi dete hi Firebase daud padta hai, app khula ho ya band.",
+        scene: { on:["server","firebase"], gold:["phone"], wires:["server-firebase","firebase-phone"], dot:"server-firebase" } },
+    ]},
+    { title: "Voice Reminders", steps: [
+      { title: "Naam lekar bulana", tag: "Voice",
+        text: "Voice reminder me awaaz tumhara naam lekar bulati hai — 'Tirth beta, chalo, mangala!' Sun kar uthne ka mann karta hai, ghanti se zyada asar hota hai.",
+        scene: { on:[], gold:["phone"], wires:[], dot:null } },
+      { title: "Awaaz pehle se bani hoti hai", tag: "Clips",
+        text: "Har niyam ki awaaz pehle se bana kar rakhi jati hai. Reminder ke samay phone bas woh clip baja deta hai — us pal internet ki zaroorat nahi.",
+        scene: { on:["phone"], gold:[], wires:[], dot:null } },
+      { title: "Voice Worker banata hai", tag: "Worker",
+        text: "Naya user aaye to Voice Worker uske naam ki clips banata hai aur server par rakh deta hai. Phone wahan se clip le aata hai. Ye abhi Beta hai.",
+        scene: { on:["worker"], gold:["server"], wires:["worker-server"], dot:"worker-server" } },
+      { title: "Dandvat ki khaas line", tag: "Special",
+        text: "Dandvat ke liye khaas line hai — ek dandvat ka fal das Ashvamedh ke barabar, Guruji aur santo raji honge. Yaad dilana bhi, prerna bhi.",
+        scene: { on:["worker","server"], gold:["phone"], wires:["worker-server","internet-server","phone-internet"], dot:null } },
+      { title: "Pehle suno, phir lagao", tag: "Listen first",
+        text: "Reminder lagane se pehle awaaz sun sakte ho. Pasand na aaye to dobara banwa sakte ho. Awaaz pyaar bhari aur shudh Gujarati me hoti hai.",
+        scene: { on:[], gold:["phone"], wires:[], dot:null } },
+    ]},
+    { title: "Repeat Reminders", steps: [
+      { title: "Ek baar ya baar-baar", tag: "Two choices",
+        text: "Har niyam ke liye do choice hain — ek khaas samay par yaad dilao, ya har 10, 15, 30 ya 60 minute me yaad dilate raho. Jo suit kare woh chuno.",
+        scene: { on:[], gold:["phone"], wires:[], dot:null } },
+      { title: "Ghanti khud agli ghanti lagati hai", tag: "Chain",
+        text: "Repeat reminder ek zanjeer jaisa hai — ghanti bajte hi phone agli ghanti set kar deta hai. Isliye app band ho tab bhi yaad aati rehti hai.",
+        scene: { on:["phone"], gold:[], wires:[], dot:null } },
+      { title: "Report bharte hi band", tag: "Auto stop",
+        text: "Niyam ho jaye aur report me tick kar do, to us niyam ki yaad band ho jati hai. Bina matlab ki ghanti nahi bajti — ye bhi Beta feature hai.",
+        scene: { on:["phone"], gold:[], wires:[], dot:null } },
+      { title: "Restart par bhi zanjeer banti hai", tag: "Boot",
+        text: "Phone restart ho jaye to saari repeat ghantiya dobara set ho jati hain. Zanjeer toot-ti nahi, yaad ka silsila chalta rehta hai.",
+        scene: { on:["phone"], gold:[], wires:[], dot:null } },
+    ]},
+  ]
+},
+{
+  title: "Safety", icon: "🛡️",
+  lessons: [
+    { title: "Login & Password Hashing", steps: [
+      { title: "Password as-is nahi rakha jata", tag: "Hashing",
+        text: "Tumhara password database me waise ka waisa kabhi nahi rakha jata. Use ek khaas hisaab (hash) me badal kar rakha jata hai, jisse asal password wapas nahi mil sakta.",
+        scene: { on:["phone","internet"], gold:["server"], wires:["phone-internet","internet-server"], dot:"internet-server" } },
+      { title: "Login par hisaab milaya jata hai", tag: "Login check",
+        text: "Login karte samay server tumhare diye password ka wahi hisaab lagata hai. Hisaab mil gaya to tum sahi ho — server ko asal password jaanne ki zaroorat hi nahi.",
+        scene: { on:["server"], gold:["db"], wires:["server-db"], dot:"server-db" } },
+      { title: "Galat koshish par tala", tag: "Lockout",
+        text: "Baar-baar galat password dalo to kuch der ke liye tala lag jata hai. Isse koi andazaa laga-laga kar account nahi khol sakta.",
+        scene: { on:[], gold:["server"], wires:[], dot:null } },
+      { title: "Backup codes bhi hain", tag: "Recovery",
+        text: "Password bhool jao to backup codes kaam aate hain — ek baar ke khaas code, jo sirf tumhare paas hote hain. Inhe sambhal kar rakhna chahiye.",
+        scene: { on:["phone"], gold:["server"], wires:["phone-internet","internet-server"], dot:null } },
+      { title: "Farzii email band", tag: "Temp mail",
+        text: "Ek-din wale farzii (temporary) email se account nahi banta. Isse spam aur nakli account rukte hain, sangat saaf rehti hai.",
+        scene: { on:["server"], gold:[], wires:[], dot:null } },
+    ]},
+    { title: "Invite Token Links", steps: [
+      { title: "Group bulawa link se", tag: "Invite",
+        text: "Group me bulane ke liye ek link bheja jata hai. Link kholne par group dikhta hai aur join ki darkhwast jati hai — manzoori ke baad hi andar.",
+        scene: { on:[], gold:["phone"], wires:[], dot:null } },
+      { title: "Link me code nahi dikhta", tag: "Token",
+        text: "Link ke andar group ka asal code kabhi nahi likha jata. Uski jagah ek band lifafa jaisa token hota hai — dekh kar koi code ka andazaa nahi laga sakta.",
+        scene: { on:["phone","internet"], gold:["server"], wires:["phone-internet","internet-server"], dot:"internet-server" } },
+      { title: "Server lifafa kholta hai", tag: "Resolve",
+        text: "Link khulte hi server token pehchan kar batata hai ye kis group ka bulawa hai. Token galat ya purana ho to link kaam nahi karta.",
+        scene: { on:["server"], gold:["db"], wires:["server-db"], dot:"server-db" } },
+      { title: "App na ho to download", tag: "New user",
+        text: "Jiske phone me app nahi hai, use wahi link sabse naya app download karne ka button dikhata hai. Ek hi link, dono kaam.",
+        scene: { on:["internet","server"], gold:["phone"], wires:["internet-server","phone-internet"], dot:"internet-server" } },
+    ]},
+    { title: "Admin Controls", steps: [
+      { title: "Admin matlab Tirth", tag: "Admin",
+        text: "App ka admin sirf ek hai. Admin ko ek khaas panel dikhta hai jo aam user ko nahi dikhta — users, groups, messages, sab wahi se sambhalta hai.",
+        scene: { on:[], gold:["phone","server"], wires:["phone-internet","internet-server"], dot:null } },
+      { title: "Ghoshna aur maintenance", tag: "Controls",
+        text: "Admin sabke liye ghoshna (announcement) laga sakta hai, ya kaam chal raha ho to maintenance ka board. Ye server se aata hai, app update ki zaroorat nahi.",
+        scene: { on:["server","internet"], gold:["phone"], wires:["internet-server","phone-internet"], dot:"internet-server" } },
+      { title: "Naya version, surakshit download", tag: "Update",
+        text: "Naya version aaye to app batata hai. Download system ke raaste hota hai aur file ki jaanch (SHA) hoti hai — aadhi ya badli hui file install nahi hoti.",
+        scene: { on:["internet"], gold:["phone"], wires:["phone-internet"], dot:"phone-internet" } },
+      { title: "Feature on-off bhi server se", tag: "Feature control",
+        text: "Voice reminder jaisa feature admin server se sabke liye ya chune hue users ke liye on-off kar sakta hai. Naya feature pehle kuch logo par aazmaya jata hai.",
+        scene: { on:["server"], gold:["phone"], wires:["internet-server","phone-internet"], dot:null } },
+      { title: "Sab samajh gaye!", tag: "Finish",
+        text: "Phone, internet, server, database, Firebase, voice worker — poori team se mil liye. Ab jab Save dabao ge, peeche ka safar yaad aayega. Jay Swaminarayan! 🙏",
+        scene: { on:["phone","internet","server","db","firebase","worker"], gold:[], wires:["phone-internet","internet-server","server-db","server-firebase","firebase-phone","worker-server"], dot:"phone-internet" } },
+    ]},
+  ]
+},
+];
+
+/* ---------------- Player logic ---------------- */
+const flat = [];   // {ci, li, lesson}
+CHAPTERS.forEach((ch, ci) => ch.lessons.forEach((lesson, li) => flat.push({ ci, li, lesson })));
+const TOTAL_STEPS = flat.reduce((n, f) => n + f.lesson.steps.length, 0);
+
+let cur = 0;        // index into flat
+let step = 0;       // step inside lesson
+const LS_KEY = "dn-os-progress-v1";
+let seen = new Set();
+try { seen = new Set(JSON.parse(localStorage.getItem(LS_KEY) || "[]")); } catch (e) {}
+function saveSeen() { try { localStorage.setItem(LS_KEY, JSON.stringify([...seen])); } catch (e) {} }
+const keyOf = (i, s) => i + ":" + s;
+
+const $ = (id) => document.getElementById(id);
+const NODE_IDS = ["phone","internet","server","db","firebase","worker"];
+const WIRE_IDS = ["phone-internet","internet-server","server-db","server-firebase","firebase-phone","worker-server"];
+
+/* Build sidebar + mobile chips */
+function buildNav() {
+  const list = $("chapterList"); list.innerHTML = "";
+  const chips = $("mobileChips"); chips.innerHTML = "";
+  CHAPTERS.forEach((ch, ci) => {
+    const div = document.createElement("div");
+    div.className = "chapter" + (ci === flat[cur].ci ? " open" : "");
+    const head = document.createElement("button");
+    head.innerHTML = `<span class="cnum">${ci + 1}</span> ${ch.icon} ${ch.title} <span class="chev">▶</span>`;
+    head.onclick = () => div.classList.toggle("open");
+    div.appendChild(head);
+    const lessons = document.createElement("div"); lessons.className = "lessons";
+    ch.lessons.forEach((lesson, li) => {
+      const idx = flat.findIndex(f => f.ci === ci && f.li === li);
+      const b = document.createElement("button");
+      const done = lesson.steps.every((_, s) => seen.has(keyOf(idx, s)));
+      b.className = "lessonBtn" + (idx === cur ? " active" : "") + (done ? " done" : "");
+      b.innerHTML = `<span class="tick">✓</span> ${lesson.title}`;
+      b.onclick = () => go(idx, 0);
+      lessons.appendChild(b);
+    });
+    div.appendChild(lessons);
+    list.appendChild(div);
+  });
+  flat.forEach((f, idx) => {
+    const c = document.createElement("button");
+    c.className = "chip" + (idx === cur ? " active" : "");
+    c.textContent = (f.ci + 1) + "." + (f.li + 1) + " " + f.lesson.title;
+    c.onclick = () => go(idx, 0);
+    chips.appendChild(c);
+    if (idx === cur) setTimeout(() => c.scrollIntoView({ inline: "center", block: "nearest" }), 30);
+  });
+}
+
+/* Dot travelling along a wire path */
+let dotAnim = null;
+function moveDot(wireId) {
+  const dot = $("dot");
+  if (dotAnim) cancelAnimationFrame(dotAnim);
+  if (!wireId) { dot.setAttribute("cx", -30); dot.setAttribute("cy", -30); return; }
+  const path = $("w-" + wireId);
+  const len = path.getTotalLength();
+  const t0 = performance.now(), DUR = 1500;
+  const frame = (t) => {
+    const p = ((t - t0) % DUR) / DUR;
+    const pt = path.getPointAtLength(p * len);
+    dot.setAttribute("cx", pt.x); dot.setAttribute("cy", pt.y);
+    dot.setAttribute("opacity", p < .08 ? p / .08 : p > .92 ? (1 - p) / .08 : 1);
+    dotAnim = requestAnimationFrame(frame);
+  };
+  dotAnim = requestAnimationFrame(frame);
+}
+
+function render() {
+  const f = flat[cur], lesson = f.lesson, st = lesson.steps[step];
+  seen.add(keyOf(cur, step)); saveSeen();
+
+  $("crumb").innerHTML = `Chapter ${f.ci + 1} · <b>${CHAPTERS[f.ci].title}</b> &nbsp;›&nbsp; Lesson ${f.li + 1} of ${CHAPTERS[f.ci].lessons.length}`;
+  $("stageTag").textContent = st.tag;
+  $("stageTitle").textContent = lesson.title;
+  $("caption").innerHTML = `<b>${st.title}.</b> ${st.text}`;
+
+  $("stepKicker").textContent = `STEP ${step + 1} OF ${lesson.steps.length}`;
+  $("stepTitle").textContent = st.title;
+  $("stepText").textContent = st.text;
+
+  const ul = $("learnList"); ul.innerHTML = "";
+  lesson.steps.forEach((s, i) => {
+    const li = document.createElement("li");
+    li.className = i < step ? "checked" : i === step ? "current" : "";
+    li.innerHTML = `<span class="box">${i < step ? "✓" : ""}</span> ${s.title}`;
+    ul.appendChild(li);
+  });
+
+  /* Diagram state */
+  const sc = st.scene, active = new Set([...sc.on, ...sc.gold]);
+  NODE_IDS.forEach(id => {
+    const n = $("n-" + id);
+    n.classList.toggle("on", sc.on.includes(id));
+    n.classList.toggle("gold", sc.gold.includes(id));
+    n.classList.toggle("dim", active.size > 0 && !active.has(id));
+  });
+  WIRE_IDS.forEach(id => $("w-" + id).classList.toggle("hot", sc.wires.includes(id)));
+  moveDot(sc.dot);
+
+  /* Pills + nav */
+  const pills = $("pills"); pills.innerHTML = "";
+  lesson.steps.forEach((_, i) => {
+    const p = document.createElement("button");
+    p.className = "pill" + (i === step ? " now" : seen.has(keyOf(cur, i)) ? " seen" : "");
+    p.textContent = i + 1;
+    p.onclick = () => go(cur, i);
+    pills.appendChild(p);
+  });
+  $("prevBtn").disabled = cur === 0 && step === 0;
+  const last = cur === flat.length - 1 && step === lesson.steps.length - 1;
+  $("nextBtn").textContent = last ? "Finish ✓" : step === lesson.steps.length - 1 ? "Next lesson →" : "Next →";
+  $("lessonCount").textContent = `Lesson ${cur + 1} / ${flat.length}`;
+
+  const doneCount = [...seen].filter(k => { const [i, s] = k.split(":").map(Number); return flat[i] && s < flat[i].lesson.steps.length; }).length;
+  $("progressBar").style.width = Math.round(doneCount / TOTAL_STEPS * 100) + "%";
+
+  buildNav();
+  const hash = `#/${cur + 1}/${step + 1}`;
+  if (location.hash !== hash) history.replaceState(null, "", hash);
+}
+
+function go(i, s) {
+  cur = Math.max(0, Math.min(flat.length - 1, i));
+  step = Math.max(0, Math.min(flat[cur].lesson.steps.length - 1, s));
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function next() {
+  if (step < flat[cur].lesson.steps.length - 1) go(cur, step + 1);
+  else if (cur < flat.length - 1) go(cur + 1, 0);
+}
+function prev() {
+  if (step > 0) go(cur, step - 1);
+  else if (cur > 0) go(cur - 1, flat[cur - 1].lesson.steps.length - 1);
+}
+$("nextBtn").onclick = next;
+$("prevBtn").onclick = prev;
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") next();
+  else if (e.key === "ArrowLeft") prev();
+});
+
+/* Hash routing: #/lesson/step (1-based) */
+function fromHash() {
+  const m = location.hash.match(/^#\/(\d+)\/(\d+)$/);
+  if (m) go(Number(m[1]) - 1, Number(m[2]) - 1); else render();
+}
+window.addEventListener("hashchange", fromHash);
+fromHash();
+</script>
+</body>
+</html>
