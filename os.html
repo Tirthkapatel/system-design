@@ -32,7 +32,8 @@
   #progressWrap { height: 5px; background: #10263f; }
   #progressBar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--teal), var(--gold)); transition: width .45s ease; }
 
-  .layout { display: grid; grid-template-columns: 272px 1fr 340px; gap: 0; min-height: calc(100vh - 110px); }
+  .layout { display: grid; grid-template-columns: 248px minmax(0,1fr) 324px; gap: 0; min-height: calc(100vh - 110px); }
+  .layout > * { min-width: 0; }
 
   /* ---------- Sidebar ---------- */
   nav#sidebar { border-right: 1px solid var(--line); padding: 16px 12px 90px; overflow-y: auto; max-height: calc(100vh - 70px); position: sticky; top: 70px; }
@@ -64,13 +65,13 @@
   .lessonBtn.done .tick { background: var(--teal); border-color: var(--teal); color: #04241f; font-weight: 900; }
 
   /* ---------- Center stage ---------- */
-  main#stage { padding: 22px 22px 110px; display: flex; flex-direction: column; align-items: center; }
+  main#stage { padding: 16px 20px 100px; display: flex; flex-direction: column; align-items: center; }
   #crumb { align-self: flex-start; color: var(--muted); font-size: 12.5px; font-weight: 600; letter-spacing: .4px; }
   #crumb b { color: var(--gold); }
-  #stageTitle { align-self: flex-start; font-size: 26px; font-weight: 800; margin: 6px 0 4px; }
-  #stageTag { align-self: flex-start; color: var(--teal); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.6px; margin-bottom: 14px; }
+  #stageTitle { align-self: flex-start; font-size: 24px; font-weight: 800; margin: 4px 0 2px; }
+  #stageTag { align-self: flex-start; color: var(--teal); font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.6px; margin-bottom: 10px; }
   #diagramCard {
-    width: 100%; max-width: 900px; background: #081426;
+    width: min(100%, 880px, calc((100dvh - 370px) * 1.4706)); min-width: min(100%, 320px); background: #081426;
     border: 1px solid var(--line); border-radius: 22px; padding: 10px;
   }
   svg#diagram { width: 100%; height: auto; display: block; border-radius: 14px; }
@@ -86,7 +87,7 @@
   .serverMark { fill: #b4552d; font-weight: 900; font-size: 34px; letter-spacing: 2px; }
   .wave { stroke: #f0a35e; stroke-width: 5; fill: none; stroke-linecap: round; opacity: .85; }
   .node { transition: opacity .35s, transform .35s, filter .35s; }
-  .node.dim { opacity: .42; filter: saturate(.55); }
+  .node.dim { opacity: .88; }
   .node.on { transform: translateY(-7px); filter: drop-shadow(0 10px 16px rgba(45,212,191,.45)); }
   .node.on .platTop { stroke: #2dd4bf; stroke-width: 3.5; }
   .node.gold { transform: translateY(-7px); filter: drop-shadow(0 10px 18px rgba(255,176,46,.55)); }
@@ -96,7 +97,7 @@
   @media (prefers-reduced-motion: reduce) { .obj { animation: none; } }
   #dot { fill: #ffd97a; stroke: #e8875a; stroke-width: 3; filter: drop-shadow(0 0 10px rgba(255,176,46,.95)); }
   #caption {
-    max-width: 760px; width: 100%; margin-top: 16px; background: var(--panel);
+    max-width: 880px; width: min(100%, 880px, calc((100dvh - 370px) * 1.4706)); min-width: min(100%, 320px); margin-top: 12px; background: var(--panel);
     border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 14px;
     padding: 14px 18px; font-size: 15.5px; line-height: 1.65; color: #d7e5f5;
   }
@@ -145,6 +146,7 @@
     nav#sidebar { display: none; }
     aside#card { border-left: none; position: static; max-height: none; padding-top: 4px; }
     main#stage { padding-bottom: 26px; }
+    #diagramCard, #caption { width: 100%; min-width: 0; }
     #mobileChips {
       display: flex; gap: 8px; overflow-x: auto; padding: 12px 14px 4px; scrollbar-width: none;
     }
@@ -156,7 +158,15 @@
     }
     .chip.active { background: rgba(45,212,191,.16); color: var(--teal); border-color: var(--teal); }
     #lessonCount { display: none; }
-    .navBtn { padding: 11px 16px; }
+    .navBtn { padding: 10px 14px; font-size: 13.5px; }
+    header { padding: 10px 14px; gap: 10px; }
+    header h1 { font-size: 16px; }
+    header .sub { display: none; }
+    header .logo { font-size: 21px; }
+    header a.back { font-size: 12px; padding: 7px 11px; white-space: nowrap; }
+    footer#player { gap: 8px; padding: 10px 12px; }
+    #pills { flex-wrap: nowrap; gap: 6px; }
+    .pill { width: 30px; height: 30px; font-size: 12px; flex: none; }
   }
 </style>
 </head>
@@ -756,10 +766,11 @@ function render() {
 }
 
 function go(i, s) {
+  const lessonChanged = i !== cur;
   cur = Math.max(0, Math.min(flat.length - 1, i));
   step = Math.max(0, Math.min(flat[cur].lesson.steps.length - 1, s));
   render();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (lessonChanged) window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function next() {
   if (step < flat[cur].lesson.steps.length - 1) go(cur, step + 1);
