@@ -7,37 +7,36 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --bg: #06101f; --panel: #0b1a2e; --panel2: #0e2138; --line: #1c3a5a;
-    --ink: #eaf2fb; --muted: #93a9c4; --teal: #2dd4bf; --gold: #f5c04e;
-    --red: #f87171; --green: #4ade80;
+    --bg: #faf6ef; --panel: #fffdf8; --panel2: #f6ecdc; --line: #e3d3ba;
+    --ink: #26303e; --muted: #7d7263; --accent: #e2703a; --accent2: #f0956a;
+    --peach: #fbe3d3; --gold: #d98a1f; --green: #3d9d6e; --teal: #0d9488;
   }
   body { background: var(--bg); color: var(--ink); font-family: "Segoe UI", system-ui, -apple-system, sans-serif; min-height: 100vh; }
-  a { color: var(--teal); }
+  a { color: var(--accent); }
 
   header {
-    display: flex; align-items: center; gap: 14px; padding: 14px 20px;
-    border-bottom: 1px solid var(--line); background: rgba(11,26,46,.85);
+    display: flex; align-items: center; gap: 14px; padding: 12px 20px;
+    border-bottom: 1px solid var(--line); background: rgba(255,253,248,.92);
     position: sticky; top: 0; z-index: 20; backdrop-filter: blur(6px);
   }
   header .logo { font-size: 26px; }
   header h1 { font-size: 19px; font-weight: 800; letter-spacing: .2px; }
-  header h1 span { color: var(--teal); }
+  header h1 span { color: var(--accent); }
   header .sub { color: var(--muted); font-size: 12.5px; }
   header .spacer { flex: 1; }
   header a.back {
-    color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 600;
-    border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; background: var(--panel2);
+    color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 700;
+    border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; background: var(--panel);
   }
-  header a.back:hover { border-color: var(--teal); color: var(--teal); }
-  #progressWrap { height: 5px; background: #10263f; }
-  #progressBar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--teal), var(--gold)); transition: width .45s ease; }
+  header a.back:hover { border-color: var(--accent); color: var(--accent); }
+  #progressWrap { height: 5px; background: #f0e2cb; }
+  #progressBar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent2), var(--accent)); transition: width .45s ease; }
 
   .layout { display: grid; grid-template-columns: 248px minmax(0,1fr) 324px; gap: 0; min-height: calc(100vh - 110px); }
   .layout > * { min-width: 0; }
 
-  /* ---------- Sidebar ---------- */
-  nav#sidebar { border-right: 1px solid var(--line); padding: 16px 12px 90px; overflow-y: auto; max-height: calc(100vh - 70px); position: sticky; top: 70px; }
-  nav#sidebar .sideTitle { font-size: 11px; letter-spacing: 2px; color: var(--muted); font-weight: 700; padding: 2px 10px 10px; }
+  nav#sidebar { border-right: 1px solid var(--line); padding: 16px 12px 90px; overflow-y: auto; max-height: calc(100vh - 70px); position: sticky; top: 70px; background: #fdf9f1; }
+  nav#sidebar .sideTitle { font-size: 11px; letter-spacing: 2px; color: var(--muted); font-weight: 800; padding: 2px 10px 10px; }
   .chapter { margin-bottom: 6px; }
   .chapter > button {
     width: 100%; text-align: left; background: none; border: none; color: var(--ink);
@@ -46,8 +45,8 @@
   }
   .chapter > button:hover { background: var(--panel2); }
   .chapter .cnum {
-    width: 24px; height: 24px; border-radius: 8px; background: var(--panel2);
-    border: 1px solid var(--line); color: var(--gold); font-size: 12.5px; font-weight: 800;
+    width: 24px; height: 24px; border-radius: 8px; background: var(--peach);
+    border: 1px solid var(--line); color: var(--accent); font-size: 12.5px; font-weight: 800;
     display: grid; place-items: center; flex: none;
   }
   .chapter .chev { margin-left: auto; color: var(--muted); transition: transform .25s; font-size: 12px; }
@@ -60,107 +59,104 @@
     display: flex; align-items: center; gap: 8px;
   }
   .lessonBtn:hover { background: var(--panel2); color: var(--ink); }
-  .lessonBtn.active { background: rgba(45,212,191,.14); color: var(--teal); font-weight: 700; }
-  .lessonBtn .tick { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--line); flex: none; display: grid; place-items: center; font-size: 10px; color: transparent; }
-  .lessonBtn.done .tick { background: var(--teal); border-color: var(--teal); color: #04241f; font-weight: 900; }
+  .lessonBtn.active { background: var(--peach); color: #b44e1e; font-weight: 800; }
+  .lessonBtn .tick { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #d8c4a4; flex: none; display: grid; place-items: center; font-size: 10px; color: transparent; background:#fff; }
+  .lessonBtn.done .tick { background: var(--green); border-color: var(--green); color: #fff; font-weight: 900; }
 
-  /* ---------- Center stage ---------- */
-  main#stage { padding: 16px 20px 100px; display: flex; flex-direction: column; align-items: center; }
+  main#stage { padding: 14px 18px 100px; display: flex; flex-direction: column; align-items: center; }
   #crumb { align-self: flex-start; color: var(--muted); font-size: 12.5px; font-weight: 600; letter-spacing: .4px; }
-  #crumb b { color: var(--gold); }
-  #stageTitle { align-self: flex-start; font-size: 24px; font-weight: 800; margin: 4px 0 2px; }
-  #stageTag { align-self: flex-start; color: var(--teal); font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.6px; margin-bottom: 10px; }
+  #crumb b { color: var(--accent); }
+  #stageTitle { align-self: flex-start; font-size: 25px; font-weight: 800; margin: 3px 0 2px; }
+  #stageTag { align-self: flex-start; color: var(--accent); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.8px; margin-bottom: 8px; }
   #diagramCard {
-    width: min(100%, 880px, calc((100dvh - 370px) * 1.4706)); min-width: min(100%, 320px); background: #081426;
-    border: 1px solid var(--line); border-radius: 22px; padding: 10px;
+    width: min(100%, 940px, calc((100dvh - 390px) * 1.595)); min-width: min(100%, 320px);
+    background: #fdf8ee; border: 1px solid var(--line); border-radius: 22px; padding: 6px;
+    box-shadow: 0 10px 30px rgba(160,110,60,.14);
   }
-  svg#diagram { width: 100%; height: auto; display: block; border-radius: 14px; }
-  .wire { stroke: #e8875a; stroke-width: 7; fill: none; stroke-linecap: round; opacity: .55; transition: opacity .35s; }
-  .wire.hot { stroke: #ffb02e; opacity: 1; filter: drop-shadow(0 0 7px rgba(255,176,46,.8)); }
-  .rodShadow { stroke: rgba(0,0,0,.35); stroke-width: 7; fill: none; stroke-linecap: round; transform: translateY(7px); }
-  .joint { fill: #f0a35e; stroke: #c96a3f; stroke-width: 2; }
-  .pshadow { fill: rgba(0,0,0,.42); }
-  .platTop { stroke: #c9ab88; stroke-width: 1.4; transition: all .35s; }
-  .platSide { stroke: rgba(160,120,85,.35); stroke-width: 1; }
-  .platLabel { fill: #4a3826; font-weight: 800; font-size: 19px; letter-spacing: .2px; }
-  .platSub { fill: #8a6f57; font-weight: 600; font-size: 12.5px; }
-  .serverMark { fill: #b4552d; font-weight: 900; font-size: 34px; letter-spacing: 2px; }
-  .wave { stroke: #f0a35e; stroke-width: 5; fill: none; stroke-linecap: round; opacity: .85; }
+  svg#diagram { width: 100%; height: auto; display: block; border-radius: 16px; }
+  .wire { stroke: #e8875a; stroke-width: 8; fill: none; stroke-linecap: round; opacity: .5; transition: opacity .35s; }
+  .wire.hot { stroke: #e2703a; opacity: 1; filter: drop-shadow(0 0 6px rgba(226,112,58,.65)); }
+  .rodShadow { stroke: rgba(150,100,55,.28); stroke-width: 8; fill: none; stroke-linecap: round; transform: translateY(8px); }
+  .joint { fill: #f6b183; stroke: #c96a3f; stroke-width: 2.2; }
+  .pshadow { fill: rgba(150,105,60,.20); }
+  .platTop { stroke: #d3b48c; stroke-width: 1.6; transition: all .35s; }
+  .platSide { stroke: rgba(170,130,90,.4); stroke-width: 1; }
+  .platLabel { fill: #46351f; font-weight: 800; font-size: 21px; letter-spacing: .2px; }
+  .platSub { fill: #97795a; font-weight: 600; font-size: 13.5px; }
+  .serverMark { fill: #b44e1e; font-weight: 900; font-size: 38px; letter-spacing: 2px; }
+  .wave { stroke: #e8875a; stroke-width: 5.5; fill: none; stroke-linecap: round; opacity: .9; }
   .node { transition: opacity .35s, transform .35s, filter .35s; }
-  .node.dim { opacity: .88; }
-  .node.on { transform: translateY(-7px); filter: drop-shadow(0 10px 16px rgba(45,212,191,.45)); }
-  .node.on .platTop { stroke: #2dd4bf; stroke-width: 3.5; }
-  .node.gold { transform: translateY(-7px); filter: drop-shadow(0 10px 18px rgba(255,176,46,.55)); }
-  .node.gold .platTop { stroke: #ffb02e; stroke-width: 3.5; }
+  .node.dim { opacity: .92; }
+  .node.on { transform: translateY(-8px); filter: drop-shadow(0 12px 16px rgba(226,112,58,.40)); }
+  .node.on .platTop { stroke: #e2703a; stroke-width: 4; }
+  .node.gold { transform: translateY(-8px); filter: drop-shadow(0 12px 18px rgba(217,138,31,.45)); }
+  .node.gold .platTop { stroke: #d98a1f; stroke-width: 4; }
   .obj { animation: bob 3.6s ease-in-out infinite; }
   @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
   @media (prefers-reduced-motion: reduce) { .obj { animation: none; } }
-  #dot { fill: #ffd97a; stroke: #e8875a; stroke-width: 3; filter: drop-shadow(0 0 10px rgba(255,176,46,.95)); }
+  #dot { fill: #ff8c42; stroke: #fff7ea; stroke-width: 3.5; filter: drop-shadow(0 0 9px rgba(226,112,58,.9)); }
   #caption {
-    max-width: 880px; width: min(100%, 880px, calc((100dvh - 370px) * 1.4706)); min-width: min(100%, 320px); margin-top: 12px; background: var(--panel);
-    border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 14px;
-    padding: 14px 18px; font-size: 15.5px; line-height: 1.65; color: #d7e5f5;
+    max-width: 940px; width: min(100%, 940px, calc((100dvh - 390px) * 1.595)); min-width: min(100%, 320px); margin-top: 12px;
+    background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    border-radius: 14px; padding: 13px 18px; font-size: 15.5px; line-height: 1.6; color: #3c4656;
+    box-shadow: 0 6px 18px rgba(160,110,60,.10);
   }
-  #caption b { color: var(--gold); }
+  #caption b { color: #b44e1e; }
 
-  /* ---------- Right card ---------- */
-  aside#card { border-left: 1px solid var(--line); padding: 20px 18px 110px; position: sticky; top: 70px; max-height: calc(100vh - 70px); overflow-y: auto; }
-  .stepCard { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
-  .stepCard .kicker { font-size: 11px; letter-spacing: 2px; color: var(--muted); font-weight: 800; }
+  aside#card { border-left: 1px solid var(--line); padding: 18px 18px 110px; position: sticky; top: 70px; max-height: calc(100vh - 70px); overflow-y: auto; background: #fdf9f1; }
+  .stepCard { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: 0 8px 22px rgba(160,110,60,.10); }
+  .stepCard .kicker { font-size: 11px; letter-spacing: 2px; color: var(--accent); font-weight: 800; }
   .stepCard h2 { font-size: 20px; margin: 7px 0 10px; line-height: 1.3; }
-  .stepCard p { color: #c9d9ec; font-size: 14.5px; line-height: 1.7; }
+  .stepCard p { color: #4a5464; font-size: 14.5px; line-height: 1.7; }
   .learn { margin-top: 18px; }
   .learn h3 { font-size: 12px; letter-spacing: 1.8px; color: var(--muted); font-weight: 800; margin-bottom: 10px; }
   .learn li { list-style: none; display: flex; gap: 10px; padding: 7px 0; font-size: 14px; color: var(--muted); align-items: flex-start; }
-  .learn li .box { width: 19px; height: 19px; border-radius: 6px; border: 1.5px solid var(--line); flex: none; display: grid; place-items: center; font-size: 12px; color: transparent; margin-top: 1px; }
+  .learn li .box { width: 19px; height: 19px; border-radius: 6px; border: 1.5px solid #d8c4a4; flex: none; display: grid; place-items: center; font-size: 12px; color: transparent; margin-top: 1px; background:#fff; }
   .learn li.checked { color: var(--ink); }
-  .learn li.checked .box { background: var(--green); border-color: var(--green); color: #052e12; font-weight: 900; }
-  .learn li.current { color: var(--teal); font-weight: 700; }
+  .learn li.checked .box { background: var(--green); border-color: var(--green); color: #fff; font-weight: 900; }
+  .learn li.current { color: #b44e1e; font-weight: 800; }
 
-  /* ---------- Bottom bar ---------- */
   footer#player {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-    background: rgba(8,20,37,.94); border-top: 1px solid var(--line); backdrop-filter: blur(8px);
-    display: flex; align-items: center; gap: 14px; padding: 13px 20px;
+    background: rgba(255,253,248,.96); border-top: 1px solid var(--line); backdrop-filter: blur(8px);
+    display: flex; align-items: center; gap: 14px; padding: 12px 20px;
   }
   .navBtn {
     font: inherit; font-weight: 800; font-size: 14.5px; cursor: pointer; border-radius: 999px;
-    padding: 11px 22px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink);
+    padding: 11px 22px; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
   }
-  .navBtn:hover:not(:disabled) { border-color: var(--teal); }
+  .navBtn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
   .navBtn:disabled { opacity: .35; cursor: default; }
-  .navBtn.next { background: var(--teal); color: #04241f; border-color: var(--teal); }
-  .navBtn.next:hover:not(:disabled) { background: #5eead4; }
+  .navBtn.next { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 6px 16px rgba(226,112,58,.35); }
+  .navBtn.next:hover:not(:disabled) { background: #cf622e; color:#fff; }
   #pills { flex: 1; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
   .pill {
-    width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--line);
-    background: var(--panel2); color: var(--muted); font: inherit; font-weight: 800; font-size: 13px; cursor: pointer;
+    width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #dcc7a6;
+    background: #fff; color: var(--muted); font: inherit; font-weight: 800; font-size: 13px; cursor: pointer;
   }
-  .pill.seen { border-color: var(--teal); color: var(--teal); }
-  .pill.now { background: var(--gold); border-color: var(--gold); color: #3a2a02; transform: scale(1.14); }
+  .pill.seen { border-color: var(--accent2); color: var(--accent); }
+  .pill.now { background: var(--accent); border-color: var(--accent); color: #fff; transform: scale(1.14); }
   #lessonCount { color: var(--muted); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
 
   #mobileChips { display: none; }
   @media (max-width: 1020px) {
     .layout { grid-template-columns: 1fr; }
     nav#sidebar { display: none; }
-    aside#card { border-left: none; position: static; max-height: none; padding-top: 4px; }
-    main#stage { padding-bottom: 26px; }
+    aside#card { border-left: none; position: static; max-height: none; padding-top: 4px; background: transparent; }
+    main#stage { padding-bottom: 24px; }
     #diagramCard, #caption { width: 100%; min-width: 0; }
-    #mobileChips {
-      display: flex; gap: 8px; overflow-x: auto; padding: 12px 14px 4px; scrollbar-width: none;
-    }
+    #mobileChips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 14px 4px; scrollbar-width: none; }
     #mobileChips::-webkit-scrollbar { display: none; }
     .chip {
       flex: none; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
       padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line);
-      background: var(--panel2); color: var(--muted);
+      background: var(--panel); color: var(--muted);
     }
-    .chip.active { background: rgba(45,212,191,.16); color: var(--teal); border-color: var(--teal); }
+    .chip.active { background: var(--peach); color: #b44e1e; border-color: var(--accent2); }
     #lessonCount { display: none; }
     .navBtn { padding: 10px 14px; font-size: 13.5px; }
     header { padding: 10px 14px; gap: 10px; }
-    header h1 { font-size: 16px; }
+    header h1 { font-size: 15px; white-space: nowrap; }
     header .sub { display: none; }
     header .logo { font-size: 21px; }
     header a.back { font-size: 12px; padding: 7px 11px; white-space: nowrap; }
@@ -192,120 +188,114 @@
     <div id="stageTag"></div>
     <div id="stageTitle"></div>
     <div id="diagramCard">
-      <svg id="diagram" viewBox="0 0 1000 680" role="img" aria-label="Daily Niyam system diagram">
+      <svg id="diagram" viewBox="8 32 1024 642" role="img" aria-label="Daily Niyam system diagram">
 <defs>
-<pattern id="isoGrid" width="56" height="32" patternUnits="userSpaceOnUse">
-<path d="M28 0 L56 16 L28 32 L0 16 Z" fill="none" stroke="#ffffff" stroke-opacity=".055" stroke-width="1"/>
+<pattern id="isoGrid" width="60" height="34" patternUnits="userSpaceOnUse">
+<path d="M30 0 L60 17 L30 34 L0 17 Z" fill="none" stroke="#d9bd93" stroke-opacity=".35" stroke-width="1"/>
 </pattern>
 <linearGradient id="screenG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0f766e"/></linearGradient>
-<radialGradient id="globeG" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#0369a1"/></radialGradient>
+<radialGradient id="globeG" cx=".35" cy=".3" r=".95"><stop offset="0" stop-color="#8fd0f5"/><stop offset="1" stop-color="#2b7fb8"/></radialGradient>
 <linearGradient id="micG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a35e"/><stop offset="1" stop-color="#d96f32"/></linearGradient>
 <linearGradient id="bellG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c453"/><stop offset="1" stop-color="#e8875a"/></linearGradient>
-<radialGradient id="stageGlow" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#173a5e"/><stop offset="1" stop-color="#081426"/></radialGradient>
+<radialGradient id="stageGlow" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f7ecd8"/></radialGradient>
 </defs>
-<rect x="0" y="0" width="1000" height="680" fill="url(#stageGlow)"/>
-<rect x="0" y="0" width="1000" height="680" fill="url(#isoGrid)"/>
-<path class="rodShadow" d="M265 225 L440 160"/><path id="w-phone-internet" class="wire" d="M265 225 L440 160"/><circle class="joint" cx="265" cy="225" r="7"/><circle class="joint" cx="440" cy="160" r="7"/>
-<path class="rodShadow" d="M500 205 L500 270"/><path id="w-internet-server" class="wire" d="M500 205 L500 270"/><circle class="joint" cx="500" cy="205" r="7"/><circle class="joint" cx="500" cy="270" r="7"/>
-<path class="rodShadow" d="M595 320 L730 250"/><path id="w-server-db" class="wire" d="M595 320 L730 250"/><circle class="joint" cx="595" cy="320" r="7"/><circle class="joint" cx="730" cy="250" r="7"/>
-<path class="rodShadow" d="M605 400 L725 470"/><path id="w-server-firebase" class="wire" d="M605 400 L725 470"/><circle class="joint" cx="605" cy="400" r="7"/><circle class="joint" cx="725" cy="470" r="7"/>
-<path class="rodShadow" d="M765 540 Q500 665 205 330"/><path id="w-firebase-phone" class="wire" d="M765 540 Q500 665 205 330"/><circle class="joint" cx="765" cy="540" r="7"/><circle class="joint" cx="205" cy="330" r="7"/>
-<path class="rodShadow" d="M275 470 L390 395"/><path id="w-worker-server" class="wire" d="M275 470 L390 395"/><circle class="joint" cx="275" cy="470" r="7"/><circle class="joint" cx="390" cy="395" r="7"/>
+<rect x="0" y="0" width="1040" height="700" fill="url(#stageGlow)"/>
+<rect x="0" y="0" width="1040" height="700" fill="url(#isoGrid)"/>
+<path class="rodShadow" d="M282 238 L428 172"/><path id="w-phone-internet" class="wire" d="M282 238 L428 172"/><circle class="joint" cx="282" cy="238" r="8"/><circle class="joint" cx="428" cy="172" r="8"/>
+<path class="rodShadow" d="M520 212 L520 292"/><path id="w-internet-server" class="wire" d="M520 212 L520 292"/><circle class="joint" cx="520" cy="212" r="8"/><circle class="joint" cx="520" cy="292" r="8"/>
+<path class="rodShadow" d="M632 348 L752 262"/><path id="w-server-db" class="wire" d="M632 348 L752 262"/><circle class="joint" cx="632" cy="348" r="8"/><circle class="joint" cx="752" cy="262" r="8"/>
+<path class="rodShadow" d="M638 436 L750 500"/><path id="w-server-firebase" class="wire" d="M638 436 L750 500"/><circle class="joint" cx="638" cy="436" r="8"/><circle class="joint" cx="750" cy="500" r="8"/>
+<path class="rodShadow" d="M800 578 Q520 712 232 362"/><path id="w-firebase-phone" class="wire" d="M800 578 Q520 712 232 362"/><circle class="joint" cx="800" cy="578" r="8"/><circle class="joint" cx="520" cy="712" r="8"/>
+<path class="rodShadow" d="M292 500 L408 428"/><path id="w-worker-server" class="wire" d="M292 500 L408 428"/><circle class="joint" cx="292" cy="500" r="8"/><circle class="joint" cx="408" cy="428" r="8"/>
 <g class="node" id="n-internet">
-<ellipse class="pshadow" cx="500" cy="245.5" rx="109.25" ry="24.15"/>
-<polygon class="platSide" points="385,150 500,207.5 500,231.5 385,174" fill="#d8bfa4"/>
-<polygon class="platSide" points="500,207.5 615,150 615,174 500,231.5" fill="#ecdcc4"/>
-<polygon class="platTop" points="500,92.5 615,150 500,207.5 385,150" fill="#f6ead9"/>
+<ellipse class="pshadow" cx="520" cy="256.0" rx="121.6" ry="21.76"/><polygon class="platSide" points="392,148 520,212.0 520,242.0 392,178" fill="#dcbf9f"/><polygon class="platSide" points="520,212.0 648,148 648,178 520,242.0" fill="#f0dfc6"/><polygon class="platTop" points="520,84.0 648,148 520,212.0 392,148" fill="#fdf4e3"/>
 <g class="obj" style="animation-delay:.7s">
-<path d="M470 142 A34 34 0 0 0 530 142" stroke="#8a6f57" stroke-width="6" fill="none" stroke-linecap="round"/>
-<rect x="496" y="174" width="8" height="16" fill="#8a6f57"/>
-<ellipse cx="500" cy="194" rx="26" ry="7" fill="#a8896b"/>
-<circle cx="500" cy="112" r="42" fill="url(#globeG)"/>
-<ellipse cx="500" cy="112" rx="19" ry="42" fill="none" stroke="#f6ead9" stroke-width="2.4" opacity=".8"/>
-<ellipse cx="500" cy="112" rx="42" ry="16" fill="none" stroke="#f6ead9" stroke-width="2.4" opacity=".8"/>
-<line x1="458" y1="112" x2="542" y2="112" stroke="#f6ead9" stroke-width="2.4" opacity=".8"/>
+<path d="M478 138 A46 46 0 0 0 562 138" stroke="#97795a" stroke-width="7" fill="none" stroke-linecap="round"/>
+<rect x="515" y="178" width="10" height="18" fill="#97795a"/>
+<ellipse cx="520" cy="200" rx="32" ry="8" fill="#b08c66"/>
+<circle cx="520" cy="104" r="52" fill="url(#globeG)"/>
+<path d="M486 76 q16 -12 30 -2 q-4 14 -18 16 q-14 1 -12 -14z" fill="#5fae7e" opacity=".85"/>
+<path d="M528 118 q18 -6 26 8 q-8 14 -24 10 q-10 -8 -2 -18z" fill="#5fae7e" opacity=".85"/>
+<path d="M492 128 q10 4 8 16 q-10 4 -16 -6 q0 -10 8 -10z" fill="#7cc094" opacity=".8"/>
+<ellipse cx="520" cy="104" rx="24" ry="52" fill="none" stroke="#fdf4e3" stroke-width="2.6" opacity=".75"/>
+<ellipse cx="520" cy="104" rx="52" ry="20" fill="none" stroke="#fdf4e3" stroke-width="2.6" opacity=".75"/>
+<line x1="468" y1="104" x2="572" y2="104" stroke="#fdf4e3" stroke-width="2.6" opacity=".75"/>
+<ellipse cx="500" cy="82" rx="16" ry="10" fill="#ffffff" opacity=".35" transform="rotate(-24 500 82)"/>
 </g>
-<text class="platLabel" transform="translate(401 156) rotate(26.565)">Internet</text>
+<text class="platLabel" transform="translate(412 156) rotate(26.565)">Internet</text>
 </g>
 <g class="node" id="n-phone">
-<ellipse class="pshadow" cx="195" cy="363.0" rx="133.0" ry="29.4"/>
-<polygon class="platSide" points="55,255 195,325.0 195,349.0 55,279" fill="#d8bfa4"/>
-<polygon class="platSide" points="195,325.0 335,255 335,279 195,349.0" fill="#ecdcc4"/>
-<polygon class="platTop" points="195,185.0 335,255 195,325.0 55,255" fill="#f6ead9"/>
+<ellipse class="pshadow" cx="202" cy="399.0" rx="150.1" ry="26.860000000000003"/><polygon class="platSide" points="44,272 202,351.0 202,385.0 44,306" fill="#dcbf9f"/><polygon class="platSide" points="202,351.0 360,272 360,306 202,385.0" fill="#f0dfc6"/><polygon class="platTop" points="202,193.0 360,272 202,351.0 44,272" fill="#fdf4e3"/>
 <g class="obj" style="animation-delay:0s">
-<polygon points="229,107 241,115 241,233 229,225" fill="#8a6f57"/>
-<rect x="159" y="103" width="72" height="124" rx="13" fill="#2b2b30"/>
-<rect x="165" y="111" width="60" height="108" rx="8" fill="url(#screenG)"/>
-<rect x="184" y="111" width="22" height="7" rx="3.5" fill="#2b2b30"/>
-<circle cx="195" cy="153" r="17" fill="#ffffff" opacity=".92"/>
-<path d="M187 153 l6 6 l11 -12" stroke="#0d9488" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="175" y="183" width="40" height="7" rx="3.5" fill="#ffffff" opacity=".75"/>
-<rect x="181" y="197" width="28" height="7" rx="3.5" fill="#ffffff" opacity=".5"/>
+<polygon points="244,108 258,118 258,262 244,252" fill="#97795a"/>
+<rect x="158" y="100" width="88" height="156" rx="15" fill="#33313a"/>
+<rect x="165" y="109" width="74" height="138" rx="9" fill="url(#screenG)"/>
+<rect x="188" y="109" width="28" height="8" rx="4" fill="#33313a"/>
+<rect x="174" y="128" width="56" height="13" rx="6.5" fill="#ffffff" opacity=".9"/>
+<rect x="174" y="149" width="56" height="34" rx="8" fill="#ffffff" opacity=".28"/>
+<circle cx="186" cy="166" r="8" fill="#ffffff"/>
+<path d="M182.5 166 l2.8 2.8 l5 -5.6" stroke="#0d9488" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="200" y="160" width="24" height="6" rx="3" fill="#ffffff" opacity=".85"/>
+<rect x="200" y="171" width="17" height="6" rx="3" fill="#ffffff" opacity=".6"/>
+<rect x="174" y="191" width="56" height="34" rx="8" fill="#ffffff" opacity=".28"/>
+<circle cx="186" cy="208" r="8" fill="#ffffff"/>
+<path d="M182.5 208 l2.8 2.8 l5 -5.6" stroke="#0d9488" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="200" y="202" width="24" height="6" rx="3" fill="#ffffff" opacity=".85"/>
+<rect x="200" y="213" width="17" height="6" rx="3" fill="#ffffff" opacity=".6"/>
+<rect x="180" y="233" width="44" height="9" rx="4.5" fill="#ffb02e"/>
 </g>
-<text class="platLabel" transform="translate(71 261) rotate(26.565)">Phone App</text><text class="platSub" transform="translate(73 278) rotate(26.565)">Daily Niyam APK</text>
+<text class="platLabel" transform="translate(64 280) rotate(26.565)">Phone App</text><text class="platSub" transform="translate(66 299) rotate(26.565)">Daily Niyam APK</text>
 </g>
 <g class="node" id="n-db">
-<ellipse class="pshadow" cx="805" cy="363.0" rx="133.0" ry="29.4"/>
-<polygon class="platSide" points="665,255 805,325.0 805,349.0 665,279" fill="#d8bfa4"/>
-<polygon class="platSide" points="805,325.0 945,255 945,279 805,349.0" fill="#ecdcc4"/>
-<polygon class="platTop" points="805,185.0 945,255 805,325.0 665,255" fill="#f6ead9"/>
-<g class="obj" style="animation-delay:1.1s"><path d="M759 237 v26 a46 15 0 0 0 92 0 v-26" fill="#e8d2b6"/>
-<ellipse cx="805" cy="237" rx="46" ry="15" fill="#f3e3cd" stroke="#c9ab88" stroke-width="1.6"/><path d="M759 207 v26 a46 15 0 0 0 92 0 v-26" fill="#d9bfa2"/>
-<ellipse cx="805" cy="207" rx="46" ry="15" fill="#f3e3cd" stroke="#c9ab88" stroke-width="1.6"/><path d="M759 177 v26 a46 15 0 0 0 92 0 v-26" fill="#e8d2b6"/>
-<ellipse cx="805" cy="177" rx="46" ry="15" fill="#fdf6ea" stroke="#c9ab88" stroke-width="1.6"/><ellipse cx="805" cy="177" rx="20" ry="6.5" fill="#f0b27a"/></g>
-<text class="platLabel" transform="translate(681 261) rotate(26.565)">Turso Database</text><text class="platSub" transform="translate(683 278) rotate(26.565)">all data lives here</text>
+<ellipse class="pshadow" cx="838" cy="399.0" rx="150.1" ry="26.860000000000003"/><polygon class="platSide" points="680,272 838,351.0 838,385.0 680,306" fill="#dcbf9f"/><polygon class="platSide" points="838,351.0 996,272 996,306 838,385.0" fill="#f0dfc6"/><polygon class="platTop" points="838,193.0 996,272 838,351.0 680,272" fill="#fdf4e3"/>
+<g class="obj" style="animation-delay:1.1s"><path d="M782 258 v34 a56 18 0 0 0 112 0 v-34" fill="#e8d2b6"/><ellipse cx="838" cy="258" rx="56" ry="18" fill="#f7ead2" stroke="#c9ab88" stroke-width="1.8"/><path d="M782 275 a56 18 0 0 0 112 0" fill="none" stroke="#c9ab88" stroke-width="1.6" opacity=".7"/><path d="M782 222 v34 a56 18 0 0 0 112 0 v-34" fill="#d9bfa2"/><ellipse cx="838" cy="222" rx="56" ry="18" fill="#f7ead2" stroke="#c9ab88" stroke-width="1.8"/><path d="M782 239 a56 18 0 0 0 112 0" fill="none" stroke="#c9ab88" stroke-width="1.6" opacity=".7"/><path d="M782 186 v34 a56 18 0 0 0 112 0 v-34" fill="#e8d2b6"/><ellipse cx="838" cy="186" rx="56" ry="18" fill="#f7ead2" stroke="#c9ab88" stroke-width="1.8"/><path d="M782 203 a56 18 0 0 0 112 0" fill="none" stroke="#c9ab88" stroke-width="1.6" opacity=".7"/>
+<ellipse cx="838" cy="186" rx="56" ry="18" fill="#fdf6ea" stroke="#c9ab88" stroke-width="1.8"/>
+<ellipse cx="838" cy="186" rx="26" ry="8.5" fill="#f0b27a"/>
+<circle cx="838" cy="186" r="4" fill="#c96a3f"/>
+</g>
+<text class="platLabel" transform="translate(700 280) rotate(26.565)">Turso Database</text><text class="platSub" transform="translate(702 299) rotate(26.565)">all data lives here</text>
 </g>
 <g class="node" id="n-worker">
-<ellipse class="pshadow" cx="195" cy="593.0" rx="133.0" ry="29.4"/>
-<polygon class="platSide" points="55,485 195,555.0 195,579.0 55,509" fill="#d8bfa4"/>
-<polygon class="platSide" points="195,555.0 335,485 335,509 195,579.0" fill="#ecdcc4"/>
-<polygon class="platTop" points="195,415.0 335,485 195,555.0 55,485" fill="#f6ead9"/>
+<ellipse class="pshadow" cx="202" cy="655.0" rx="150.1" ry="26.860000000000003"/><polygon class="platSide" points="44,528 202,607.0 202,641.0 44,562" fill="#dcbf9f"/><polygon class="platSide" points="202,607.0 360,528 360,562 202,641.0" fill="#f0dfc6"/><polygon class="platTop" points="202,449.0 360,528 202,607.0 44,528" fill="#fdf4e3"/>
 <g class="obj" style="animation-delay:.5s">
-<path d="M161 389 a34 34 0 0 0 68 0" stroke="#8a6f57" stroke-width="7" fill="none" stroke-linecap="round"/>
-<rect x="191" y="421" width="8" height="34" fill="#8a6f57"/>
-<ellipse cx="195" cy="461" rx="30" ry="8" fill="#a8896b"/>
-<rect x="178" y="335" width="34" height="62" rx="17" fill="url(#micG)"/>
-<line x1="178" y1="357" x2="212" y2="357" stroke="#fdf6ea" stroke-width="3" opacity=".7"/>
-<line x1="178" y1="371" x2="212" y2="371" stroke="#fdf6ea" stroke-width="3" opacity=".7"/>
-<path class="wave" d="M225 353 a26 26 0 0 1 0 28"/>
-<path class="wave" d="M239 343 a40 40 0 0 1 0 48"/>
-<path class="wave" d="M165 353 a26 26 0 0 0 0 28"/>
-<path class="wave" d="M151 343 a40 40 0 0 0 0 48"/>
+<path d="M160 428 a42 42 0 0 0 84 0" stroke="#97795a" stroke-width="8" fill="none" stroke-linecap="round"/>
+<rect x="197" y="466" width="10" height="40" fill="#97795a"/>
+<ellipse cx="202" cy="512" rx="36" ry="9" fill="#b08c66"/>
+<rect x="180" y="356" width="44" height="80" rx="22" fill="url(#micG)"/>
+<path d="M183 378 h38 M182 392 h40 M182 406 h40 M183 420 h38" stroke="#fdf6ea" stroke-width="3.4" opacity=".75" stroke-linecap="round"/>
+<path d="M192 362 v68 M202 360 v72 M212 362 v68" stroke="#b44e1e" stroke-width="2.4" opacity=".35" stroke-linecap="round"/>
+<path class="wave" d="M240 380 a34 34 0 0 1 0 36"/>
+<path class="wave" d="M258 366 a54 54 0 0 1 0 64"/>
+<path class="wave" d="M164 380 a34 34 0 0 0 0 36"/>
+<path class="wave" d="M146 366 a54 54 0 0 0 0 64"/>
 </g>
-<text class="platLabel" transform="translate(71 491) rotate(26.565)">Voice Worker</text><text class="platSub" transform="translate(73 508) rotate(26.565)">makes voice clips</text>
+<text class="platLabel" transform="translate(64 536) rotate(26.565)">Voice Worker</text><text class="platSub" transform="translate(66 555) rotate(26.565)">makes voice clips</text>
 </g>
 <g class="node" id="n-firebase">
-<ellipse class="pshadow" cx="805" cy="593.0" rx="133.0" ry="29.4"/>
-<polygon class="platSide" points="665,485 805,555.0 805,579.0 665,509" fill="#d8bfa4"/>
-<polygon class="platSide" points="805,555.0 945,485 945,509 805,579.0" fill="#ecdcc4"/>
-<polygon class="platTop" points="805,415.0 945,485 805,555.0 665,485" fill="#f6ead9"/>
+<ellipse class="pshadow" cx="838" cy="655.0" rx="150.1" ry="26.860000000000003"/><polygon class="platSide" points="680,528 838,607.0 838,641.0 680,562" fill="#dcbf9f"/><polygon class="platSide" points="838,607.0 996,528 996,562 838,641.0" fill="#f0dfc6"/><polygon class="platTop" points="838,449.0 996,528 838,607.0 680,528" fill="#fdf4e3"/>
 <g class="obj" style="animation-delay:.9s">
-<circle cx="805" cy="347" r="9" fill="#c96a3f"/>
-<path d="M805 353 c-30 0 -40 24 -40 48 l0 22 c0 10 -8 16 -14 22 l108 0 c-6 -6 -14 -12 -14 -22 l0 -22 c0 -24 -10 -48 -40 -48z" fill="url(#bellG)"/>
-<ellipse cx="805" cy="445" rx="54" ry="9" fill="#c96a3f"/>
-<circle cx="805" cy="463" r="11" fill="#8a6f57"/>
-<path class="wave" d="M863 367 a34 34 0 0 1 0 40"/>
-<path class="wave" d="M747 367 a34 34 0 0 0 0 40"/>
+<circle cx="838" cy="374" r="11" fill="#c96a3f"/>
+<path d="M838 382 c-38 0 -50 30 -50 60 l0 26 c0 12 -10 20 -18 28 l136 0 c-8 -8 -18 -16 -18 -28 l0 -26 c0 -30 -12 -60 -50 -60z" fill="url(#bellG)"/>
+<path d="M806 404 c-8 12 -11 26 -11 44" stroke="#fff3df" stroke-width="7" fill="none" stroke-linecap="round" opacity=".65"/>
+<ellipse cx="838" cy="496" rx="68" ry="11" fill="#c96a3f"/>
+<circle cx="838" cy="518" r="13" fill="#8a6f57"/>
+<path class="wave" d="M912 400 a42 42 0 0 1 0 50"/>
+<path class="wave" d="M764 400 a42 42 0 0 0 0 50"/>
 </g>
-<text class="platLabel" transform="translate(681 491) rotate(26.565)">Firebase</text><text class="platSub" transform="translate(683 508) rotate(26.565)">push postman</text>
+<text class="platLabel" transform="translate(700 536) rotate(26.565)">Firebase</text><text class="platSub" transform="translate(702 555) rotate(26.565)">push postman</text>
 </g>
 <g class="node" id="n-server">
-<ellipse class="pshadow" cx="500" cy="491.5" rx="156.75" ry="34.65"/>
-<polygon class="platSide" points="335,365 500,447.5 500,477.5 335,395" fill="#d8bfa4"/>
-<polygon class="platSide" points="500,447.5 665,365 665,395 500,477.5" fill="#ecdcc4"/>
-<polygon class="platTop" points="500,282.5 665,365 500,447.5 335,365" fill="#f6ead9"/>
-<g class="obj" style="animation-delay:.35s">
-<polygon points="395,307 500,359.5 500,389.5 395,337" fill="#c96a3f"/><polygon points="500,359.5 605,307 605,337 500,389.5" fill="#dd7a4c"/><polygon points="500,254.5 605,307 500,359.5 395,307" fill="#e8875a"/>
-<polygon points="395,277 500,329.5 500,359.5 395,307" fill="#e3cdb2"/><polygon points="500,329.5 605,277 605,307 500,359.5" fill="#f0dfc8"/><polygon points="500,224.5 605,277 500,329.5 395,277" fill="#fdf6ea"/>
-<text class="serverMark" x="500" y="293" text-anchor="middle">DN</text>
-<circle cx="438" cy="327" r="5" fill="#2dd4bf"/>
-<circle cx="456" cy="336" r="5" fill="#f5c04e"/>
-<circle cx="562" cy="327" r="5" fill="#2dd4bf"/>
+<ellipse class="pshadow" cx="520" cy="539.0" rx="169.1" ry="30.26"/><polygon class="platSide" points="342,398 520,487.0 520,525.0 342,436" fill="#dcbf9f"/><polygon class="platSide" points="520,487.0 698,398 698,436 520,525.0" fill="#f0dfc6"/><polygon class="platTop" points="520,309.0 698,398 520,487.0 342,398" fill="#fdf4e3"/>
+<g class="obj" style="animation-delay:.35s"><polygon points="398,356 520,417.0 520,453.0 398,392" fill="#c96a3f"/><polygon points="520,417.0 642,356 642,392 520,453.0" fill="#dd7a4c"/><polygon points="520,295.0 642,356 520,417.0 398,356" fill="#e8875a"/><polygon points="398,320 520,381.0 520,417.0 398,356" fill="#e3cdb2"/><polygon points="520,381.0 642,320 642,356 520,417.0" fill="#f0dfc8"/><polygon points="520,259.0 642,320 520,381.0 398,320" fill="#fdf6ea"/><text class="serverMark" x="520" y="338" text-anchor="middle">DN</text>
+<circle cx="452" cy="356" r="6" fill="#2dd4bf" stroke="#0d9488" stroke-width="1.6"/>
+<circle cx="472" cy="366" r="6" fill="#f5c04e" stroke="#d98a1f" stroke-width="1.6"/>
+<circle cx="588" cy="356" r="6" fill="#2dd4bf" stroke="#0d9488" stroke-width="1.6"/>
+<path d="M560 392 l26 13 M548 398 l26 13" stroke="#a34a24" stroke-width="4" stroke-linecap="round" opacity=".55"/>
 </g>
-<text class="platLabel" transform="translate(351 371) rotate(26.565)">Daily Niyam Server</text><text class="platSub" transform="translate(353 388) rotate(26.565)">Vercel · the brain</text>
+<text class="platLabel" transform="translate(362 406) rotate(26.565)">Daily Niyam Server</text><text class="platSub" transform="translate(364 425) rotate(26.565)">Vercel · the brain</text>
 </g>
 
-<circle id="dot" r="9" cx="-40" cy="-40"/>
+<circle id="dot" r="10" cx="-40" cy="-40"/>
 </svg>
     </div>
     <div id="caption"></div>
