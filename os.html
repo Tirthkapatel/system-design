@@ -69,34 +69,40 @@
   #stageTitle { align-self: flex-start; font-size: 25px; font-weight: 800; margin: 3px 0 2px; }
   #stageTag { align-self: flex-start; color: var(--accent); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.8px; margin-bottom: 8px; }
   #diagramCard {
-    width: min(100%, 940px, calc((100dvh - 390px) * 1.595)); min-width: min(100%, 320px);
-    background: #fdf8ee; border: 1px solid var(--line); border-radius: 22px; padding: 6px;
-    box-shadow: 0 10px 30px rgba(160,110,60,.14);
+    width: min(100%, 980px, calc((100dvh - 390px) * 1.6)); min-width: min(100%, 320px);
+    background: #17130f; border: 1px solid var(--line); border-radius: 22px; padding: 0;
+    overflow: hidden; box-shadow: 0 14px 36px rgba(120,75,35,.25);
   }
-  svg#diagram { width: 100%; height: auto; display: block; border-radius: 16px; }
-  .wire { stroke: #e8875a; stroke-width: 8; fill: none; stroke-linecap: round; opacity: .5; transition: opacity .35s; }
-  .wire.hot { stroke: #e2703a; opacity: 1; filter: drop-shadow(0 0 6px rgba(226,112,58,.65)); }
-  .rodShadow { stroke: rgba(150,100,55,.28); stroke-width: 8; fill: none; stroke-linecap: round; transform: translateY(8px); }
-  .joint { fill: #f6b183; stroke: #c96a3f; stroke-width: 2.2; }
-  .pshadow { fill: rgba(150,105,60,.20); }
-  .platTop { stroke: #d3b48c; stroke-width: 1.6; transition: all .35s; }
-  .platSide { stroke: rgba(170,130,90,.4); stroke-width: 1; }
-  .platLabel { fill: #46351f; font-weight: 800; font-size: 21px; letter-spacing: .2px; }
-  .platSub { fill: #97795a; font-weight: 600; font-size: 13.5px; }
-  .serverMark { fill: #b44e1e; font-weight: 900; font-size: 38px; letter-spacing: 2px; }
-  .wave { stroke: #e8875a; stroke-width: 5.5; fill: none; stroke-linecap: round; opacity: .9; }
-  .node { transition: opacity .35s, transform .35s, filter .35s; }
-  .node.dim { opacity: .92; }
-  .node.on { transform: translateY(-8px); filter: drop-shadow(0 12px 16px rgba(226,112,58,.40)); }
-  .node.on .platTop { stroke: #e2703a; stroke-width: 4; }
-  .node.gold { transform: translateY(-8px); filter: drop-shadow(0 12px 18px rgba(217,138,31,.45)); }
-  .node.gold .platTop { stroke: #d98a1f; stroke-width: 4; }
-  .obj { animation: bob 3.6s ease-in-out infinite; }
-  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-  @media (prefers-reduced-motion: reduce) { .obj { animation: none; } }
-  #dot { fill: #ff8c42; stroke: #fff7ea; stroke-width: 3.5; filter: drop-shadow(0 0 9px rgba(226,112,58,.9)); }
+  #sceneWrap { position: relative; width: 100%; aspect-ratio: 1920 / 1200; }
+  #sceneWrap img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+  .ring {
+    position: absolute; transform: translate(-50%, -50%); border-radius: 50%;
+    border: 3px solid #ff7a2f; opacity: 0; pointer-events: none;
+    box-shadow: 0 0 0 3px rgba(255,150,70,.35), 0 0 34px 8px rgba(255,122,47,.55), inset 0 0 34px rgba(255,150,70,.30);
+    transition: opacity .35s;
+  }
+  .ring.on { opacity: 1; animation: ringPulse 1.6s ease-in-out infinite; }
+  .ring.gold { border-color: #ffb02e; box-shadow: 0 0 0 3px rgba(255,190,80,.35), 0 0 34px 8px rgba(255,176,46,.55), inset 0 0 34px rgba(255,190,80,.30); }
+  @keyframes ringPulse {
+    0%,100% { transform: translate(-50%,-50%) scale(1); }
+    50% { transform: translate(-50%,-50%) scale(1.055); }
+  }
+  .chipLbl {
+    position: absolute; transform: translate(-50%, -100%); white-space: nowrap;
+    background: #ff7a2f; color: #fff; font-size: clamp(10px, 1.6vw, 14px); font-weight: 800;
+    padding: 3px 12px; border-radius: 999px; opacity: 0; pointer-events: none;
+    box-shadow: 0 4px 14px rgba(0,0,0,.45); transition: opacity .35s; letter-spacing: .3px;
+  }
+  .chipLbl.on { opacity: 1; }
+  .chipLbl.gold { background: #e59a1d; }
+  #dot {
+    position: absolute; width: 16px; height: 16px; border-radius: 50%;
+    background: #ffb02e; border: 3px solid #fff7ea; transform: translate(-50%,-50%);
+    box-shadow: 0 0 16px 5px rgba(255,150,50,.85); opacity: 0; pointer-events: none;
+  }
+  @media (prefers-reduced-motion: reduce) { .ring.on { animation: none; } }
   #caption {
-    max-width: 940px; width: min(100%, 940px, calc((100dvh - 390px) * 1.595)); min-width: min(100%, 320px); margin-top: 12px;
+    max-width: 940px; width: min(100%, 980px, calc((100dvh - 390px) * 1.6)); min-width: min(100%, 320px); margin-top: 12px;
     background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent);
     border-radius: 14px; padding: 13px 18px; font-size: 15.5px; line-height: 1.6; color: #3c4656;
     box-shadow: 0 6px 18px rgba(160,110,60,.10);
@@ -188,115 +194,22 @@
     <div id="stageTag"></div>
     <div id="stageTitle"></div>
     <div id="diagramCard">
-      <svg id="diagram" viewBox="8 32 1024 642" role="img" aria-label="Daily Niyam system diagram">
-<defs>
-<pattern id="isoGrid" width="60" height="34" patternUnits="userSpaceOnUse">
-<path d="M30 0 L60 17 L30 34 L0 17 Z" fill="none" stroke="#d9bd93" stroke-opacity=".35" stroke-width="1"/>
-</pattern>
-<linearGradient id="screenG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0f766e"/></linearGradient>
-<radialGradient id="globeG" cx=".35" cy=".3" r=".95"><stop offset="0" stop-color="#8fd0f5"/><stop offset="1" stop-color="#2b7fb8"/></radialGradient>
-<linearGradient id="micG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a35e"/><stop offset="1" stop-color="#d96f32"/></linearGradient>
-<linearGradient id="bellG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c453"/><stop offset="1" stop-color="#e8875a"/></linearGradient>
-<radialGradient id="stageGlow" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f7ecd8"/></radialGradient>
-</defs>
-<rect x="0" y="0" width="1040" height="700" fill="url(#stageGlow)"/>
-<rect x="0" y="0" width="1040" height="700" fill="url(#isoGrid)"/>
-<path class="rodShadow" d="M282 238 L428 172"/><path id="w-phone-internet" class="wire" d="M282 238 L428 172"/><circle class="joint" cx="282" cy="238" r="8"/><circle class="joint" cx="428" cy="172" r="8"/>
-<path class="rodShadow" d="M520 212 L520 292"/><path id="w-internet-server" class="wire" d="M520 212 L520 292"/><circle class="joint" cx="520" cy="212" r="8"/><circle class="joint" cx="520" cy="292" r="8"/>
-<path class="rodShadow" d="M632 348 L752 262"/><path id="w-server-db" class="wire" d="M632 348 L752 262"/><circle class="joint" cx="632" cy="348" r="8"/><circle class="joint" cx="752" cy="262" r="8"/>
-<path class="rodShadow" d="M638 436 L750 500"/><path id="w-server-firebase" class="wire" d="M638 436 L750 500"/><circle class="joint" cx="638" cy="436" r="8"/><circle class="joint" cx="750" cy="500" r="8"/>
-<path class="rodShadow" d="M800 578 Q520 712 232 362"/><path id="w-firebase-phone" class="wire" d="M800 578 Q520 712 232 362"/><circle class="joint" cx="800" cy="578" r="8"/><circle class="joint" cx="520" cy="712" r="8"/>
-<path class="rodShadow" d="M292 500 L408 428"/><path id="w-worker-server" class="wire" d="M292 500 L408 428"/><circle class="joint" cx="292" cy="500" r="8"/><circle class="joint" cx="408" cy="428" r="8"/>
-<g class="node" id="n-internet">
-<ellipse class="pshadow" cx="520" cy="256.0" rx="121.6" ry="21.76"/><polygon class="platSide" points="392,148 520,212.0 520,242.0 392,178" fill="#dcbf9f"/><polygon class="platSide" points="520,212.0 648,148 648,178 520,242.0" fill="#f0dfc6"/><polygon class="platTop" points="520,84.0 648,148 520,212.0 392,148" fill="#fdf4e3"/>
-<g class="obj" style="animation-delay:.7s">
-<path d="M478 138 A46 46 0 0 0 562 138" stroke="#97795a" stroke-width="7" fill="none" stroke-linecap="round"/>
-<rect x="515" y="178" width="10" height="18" fill="#97795a"/>
-<ellipse cx="520" cy="200" rx="32" ry="8" fill="#b08c66"/>
-<circle cx="520" cy="104" r="52" fill="url(#globeG)"/>
-<path d="M486 76 q16 -12 30 -2 q-4 14 -18 16 q-14 1 -12 -14z" fill="#5fae7e" opacity=".85"/>
-<path d="M528 118 q18 -6 26 8 q-8 14 -24 10 q-10 -8 -2 -18z" fill="#5fae7e" opacity=".85"/>
-<path d="M492 128 q10 4 8 16 q-10 4 -16 -6 q0 -10 8 -10z" fill="#7cc094" opacity=".8"/>
-<ellipse cx="520" cy="104" rx="24" ry="52" fill="none" stroke="#fdf4e3" stroke-width="2.6" opacity=".75"/>
-<ellipse cx="520" cy="104" rx="52" ry="20" fill="none" stroke="#fdf4e3" stroke-width="2.6" opacity=".75"/>
-<line x1="468" y1="104" x2="572" y2="104" stroke="#fdf4e3" stroke-width="2.6" opacity=".75"/>
-<ellipse cx="500" cy="82" rx="16" ry="10" fill="#ffffff" opacity=".35" transform="rotate(-24 500 82)"/>
-</g>
-<text class="platLabel" transform="translate(412 156) rotate(26.565)">Internet</text>
-</g>
-<g class="node" id="n-phone">
-<ellipse class="pshadow" cx="202" cy="399.0" rx="150.1" ry="26.860000000000003"/><polygon class="platSide" points="44,272 202,351.0 202,385.0 44,306" fill="#dcbf9f"/><polygon class="platSide" points="202,351.0 360,272 360,306 202,385.0" fill="#f0dfc6"/><polygon class="platTop" points="202,193.0 360,272 202,351.0 44,272" fill="#fdf4e3"/>
-<g class="obj" style="animation-delay:0s">
-<polygon points="244,108 258,118 258,262 244,252" fill="#97795a"/>
-<rect x="158" y="100" width="88" height="156" rx="15" fill="#33313a"/>
-<rect x="165" y="109" width="74" height="138" rx="9" fill="url(#screenG)"/>
-<rect x="188" y="109" width="28" height="8" rx="4" fill="#33313a"/>
-<rect x="174" y="128" width="56" height="13" rx="6.5" fill="#ffffff" opacity=".9"/>
-<rect x="174" y="149" width="56" height="34" rx="8" fill="#ffffff" opacity=".28"/>
-<circle cx="186" cy="166" r="8" fill="#ffffff"/>
-<path d="M182.5 166 l2.8 2.8 l5 -5.6" stroke="#0d9488" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="200" y="160" width="24" height="6" rx="3" fill="#ffffff" opacity=".85"/>
-<rect x="200" y="171" width="17" height="6" rx="3" fill="#ffffff" opacity=".6"/>
-<rect x="174" y="191" width="56" height="34" rx="8" fill="#ffffff" opacity=".28"/>
-<circle cx="186" cy="208" r="8" fill="#ffffff"/>
-<path d="M182.5 208 l2.8 2.8 l5 -5.6" stroke="#0d9488" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="200" y="202" width="24" height="6" rx="3" fill="#ffffff" opacity=".85"/>
-<rect x="200" y="213" width="17" height="6" rx="3" fill="#ffffff" opacity=".6"/>
-<rect x="180" y="233" width="44" height="9" rx="4.5" fill="#ffb02e"/>
-</g>
-<text class="platLabel" transform="translate(64 280) rotate(26.565)">Phone App</text><text class="platSub" transform="translate(66 299) rotate(26.565)">Daily Niyam APK</text>
-</g>
-<g class="node" id="n-db">
-<ellipse class="pshadow" cx="838" cy="399.0" rx="150.1" ry="26.860000000000003"/><polygon class="platSide" points="680,272 838,351.0 838,385.0 680,306" fill="#dcbf9f"/><polygon class="platSide" points="838,351.0 996,272 996,306 838,385.0" fill="#f0dfc6"/><polygon class="platTop" points="838,193.0 996,272 838,351.0 680,272" fill="#fdf4e3"/>
-<g class="obj" style="animation-delay:1.1s"><path d="M782 258 v34 a56 18 0 0 0 112 0 v-34" fill="#e8d2b6"/><ellipse cx="838" cy="258" rx="56" ry="18" fill="#f7ead2" stroke="#c9ab88" stroke-width="1.8"/><path d="M782 275 a56 18 0 0 0 112 0" fill="none" stroke="#c9ab88" stroke-width="1.6" opacity=".7"/><path d="M782 222 v34 a56 18 0 0 0 112 0 v-34" fill="#d9bfa2"/><ellipse cx="838" cy="222" rx="56" ry="18" fill="#f7ead2" stroke="#c9ab88" stroke-width="1.8"/><path d="M782 239 a56 18 0 0 0 112 0" fill="none" stroke="#c9ab88" stroke-width="1.6" opacity=".7"/><path d="M782 186 v34 a56 18 0 0 0 112 0 v-34" fill="#e8d2b6"/><ellipse cx="838" cy="186" rx="56" ry="18" fill="#f7ead2" stroke="#c9ab88" stroke-width="1.8"/><path d="M782 203 a56 18 0 0 0 112 0" fill="none" stroke="#c9ab88" stroke-width="1.6" opacity=".7"/>
-<ellipse cx="838" cy="186" rx="56" ry="18" fill="#fdf6ea" stroke="#c9ab88" stroke-width="1.8"/>
-<ellipse cx="838" cy="186" rx="26" ry="8.5" fill="#f0b27a"/>
-<circle cx="838" cy="186" r="4" fill="#c96a3f"/>
-</g>
-<text class="platLabel" transform="translate(700 280) rotate(26.565)">Turso Database</text><text class="platSub" transform="translate(702 299) rotate(26.565)">all data lives here</text>
-</g>
-<g class="node" id="n-worker">
-<ellipse class="pshadow" cx="202" cy="655.0" rx="150.1" ry="26.860000000000003"/><polygon class="platSide" points="44,528 202,607.0 202,641.0 44,562" fill="#dcbf9f"/><polygon class="platSide" points="202,607.0 360,528 360,562 202,641.0" fill="#f0dfc6"/><polygon class="platTop" points="202,449.0 360,528 202,607.0 44,528" fill="#fdf4e3"/>
-<g class="obj" style="animation-delay:.5s">
-<path d="M160 428 a42 42 0 0 0 84 0" stroke="#97795a" stroke-width="8" fill="none" stroke-linecap="round"/>
-<rect x="197" y="466" width="10" height="40" fill="#97795a"/>
-<ellipse cx="202" cy="512" rx="36" ry="9" fill="#b08c66"/>
-<rect x="180" y="356" width="44" height="80" rx="22" fill="url(#micG)"/>
-<path d="M183 378 h38 M182 392 h40 M182 406 h40 M183 420 h38" stroke="#fdf6ea" stroke-width="3.4" opacity=".75" stroke-linecap="round"/>
-<path d="M192 362 v68 M202 360 v72 M212 362 v68" stroke="#b44e1e" stroke-width="2.4" opacity=".35" stroke-linecap="round"/>
-<path class="wave" d="M240 380 a34 34 0 0 1 0 36"/>
-<path class="wave" d="M258 366 a54 54 0 0 1 0 64"/>
-<path class="wave" d="M164 380 a34 34 0 0 0 0 36"/>
-<path class="wave" d="M146 366 a54 54 0 0 0 0 64"/>
-</g>
-<text class="platLabel" transform="translate(64 536) rotate(26.565)">Voice Worker</text><text class="platSub" transform="translate(66 555) rotate(26.565)">makes voice clips</text>
-</g>
-<g class="node" id="n-firebase">
-<ellipse class="pshadow" cx="838" cy="655.0" rx="150.1" ry="26.860000000000003"/><polygon class="platSide" points="680,528 838,607.0 838,641.0 680,562" fill="#dcbf9f"/><polygon class="platSide" points="838,607.0 996,528 996,562 838,641.0" fill="#f0dfc6"/><polygon class="platTop" points="838,449.0 996,528 838,607.0 680,528" fill="#fdf4e3"/>
-<g class="obj" style="animation-delay:.9s">
-<circle cx="838" cy="374" r="11" fill="#c96a3f"/>
-<path d="M838 382 c-38 0 -50 30 -50 60 l0 26 c0 12 -10 20 -18 28 l136 0 c-8 -8 -18 -16 -18 -28 l0 -26 c0 -30 -12 -60 -50 -60z" fill="url(#bellG)"/>
-<path d="M806 404 c-8 12 -11 26 -11 44" stroke="#fff3df" stroke-width="7" fill="none" stroke-linecap="round" opacity=".65"/>
-<ellipse cx="838" cy="496" rx="68" ry="11" fill="#c96a3f"/>
-<circle cx="838" cy="518" r="13" fill="#8a6f57"/>
-<path class="wave" d="M912 400 a42 42 0 0 1 0 50"/>
-<path class="wave" d="M764 400 a42 42 0 0 0 0 50"/>
-</g>
-<text class="platLabel" transform="translate(700 536) rotate(26.565)">Firebase</text><text class="platSub" transform="translate(702 555) rotate(26.565)">push postman</text>
-</g>
-<g class="node" id="n-server">
-<ellipse class="pshadow" cx="520" cy="539.0" rx="169.1" ry="30.26"/><polygon class="platSide" points="342,398 520,487.0 520,525.0 342,436" fill="#dcbf9f"/><polygon class="platSide" points="520,487.0 698,398 698,436 520,525.0" fill="#f0dfc6"/><polygon class="platTop" points="520,309.0 698,398 520,487.0 342,398" fill="#fdf4e3"/>
-<g class="obj" style="animation-delay:.35s"><polygon points="398,356 520,417.0 520,453.0 398,392" fill="#c96a3f"/><polygon points="520,417.0 642,356 642,392 520,453.0" fill="#dd7a4c"/><polygon points="520,295.0 642,356 520,417.0 398,356" fill="#e8875a"/><polygon points="398,320 520,381.0 520,417.0 398,356" fill="#e3cdb2"/><polygon points="520,381.0 642,320 642,356 520,417.0" fill="#f0dfc8"/><polygon points="520,259.0 642,320 520,381.0 398,320" fill="#fdf6ea"/><text class="serverMark" x="520" y="338" text-anchor="middle">DN</text>
-<circle cx="452" cy="356" r="6" fill="#2dd4bf" stroke="#0d9488" stroke-width="1.6"/>
-<circle cx="472" cy="366" r="6" fill="#f5c04e" stroke="#d98a1f" stroke-width="1.6"/>
-<circle cx="588" cy="356" r="6" fill="#2dd4bf" stroke="#0d9488" stroke-width="1.6"/>
-<path d="M560 392 l26 13 M548 398 l26 13" stroke="#a34a24" stroke-width="4" stroke-linecap="round" opacity=".55"/>
-</g>
-<text class="platLabel" transform="translate(362 406) rotate(26.565)">Daily Niyam Server</text><text class="platSub" transform="translate(364 425) rotate(26.565)">Vercel · the brain</text>
-</g>
-
-<circle id="dot" r="10" cx="-40" cy="-40"/>
-</svg>
+      <div id="sceneWrap">
+        <img src="scene.webp" alt="Daily Niyam system — phone app, internet, database, DN server, voice worker and Firebase connected by orange rods">
+        <div class="ring" id="ring-phone" style="left:21%;top:36%;width:27%;height:19%"></div>
+        <div class="chipLbl" id="chip-phone" style="left:21%;top:9.5%">Phone App</div>
+        <div class="ring" id="ring-internet" style="left:50%;top:25.5%;width:25%;height:17%"></div>
+        <div class="chipLbl" id="chip-internet" style="left:50%;top:8%">Internet</div>
+        <div class="ring" id="ring-db" style="left:79.5%;top:36%;width:27%;height:19%"></div>
+        <div class="chipLbl" id="chip-db" style="left:79.5%;top:12%">Database</div>
+        <div class="ring" id="ring-server" style="left:50%;top:58%;width:33%;height:23%"></div>
+        <div class="chipLbl" id="chip-server" style="left:50%;top:41.5%">DN Server</div>
+        <div class="ring" id="ring-worker" style="left:21%;top:78%;width:27%;height:19%"></div>
+        <div class="chipLbl" id="chip-worker" style="left:21%;top:55%">Voice Worker</div>
+        <div class="ring" id="ring-firebase" style="left:79.5%;top:78%;width:27%;height:19%"></div>
+        <div class="chipLbl" id="chip-firebase" style="left:79.5%;top:59.5%">Firebase</div>
+        <div id="dot"></div>
+      </div>
     </div>
     <div id="caption"></div>
   </main>
@@ -646,7 +559,6 @@ const keyOf = (i, s) => i + ":" + s;
 
 const $ = (id) => document.getElementById(id);
 const NODE_IDS = ["phone","internet","server","db","firebase","worker"];
-const WIRE_IDS = ["phone-internet","internet-server","server-db","server-firebase","firebase-phone","worker-server"];
 
 /* Build sidebar + mobile chips */
 function buildNav() {
@@ -682,20 +594,27 @@ function buildNav() {
   });
 }
 
-/* Dot travelling along a wire path */
+/* Interactive overlay on the generated scene image */
+const NODE_POS = {
+  phone: [21, 36], internet: [50, 25.5], db: [79.5, 36],
+  server: [50, 58], worker: [21, 78], firebase: [79.5, 78],
+};
 let dotAnim = null;
-function moveDot(wireId) {
+function moveDot(targetId) {
   const dot = $("dot");
   if (dotAnim) cancelAnimationFrame(dotAnim);
-  if (!wireId) { dot.setAttribute("cx", -30); dot.setAttribute("cy", -30); return; }
-  const path = $("w-" + wireId);
-  const len = path.getTotalLength();
+  if (!targetId || !NODE_POS[targetId]) { dot.style.opacity = 0; return; }
+  const [x1, y1] = NODE_POS.server, [x2, y2] = NODE_POS[targetId];
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    dot.style.left = ((x1 + x2) / 2) + "%"; dot.style.top = ((y1 + y2) / 2) + "%";
+    dot.style.opacity = 1; return;
+  }
   const t0 = performance.now(), DUR = 1500;
   const frame = (t) => {
     const p = ((t - t0) % DUR) / DUR;
-    const pt = path.getPointAtLength(p * len);
-    dot.setAttribute("cx", pt.x); dot.setAttribute("cy", pt.y);
-    dot.setAttribute("opacity", p < .08 ? p / .08 : p > .92 ? (1 - p) / .08 : 1);
+    dot.style.left = (x1 + (x2 - x1) * p) + "%";
+    dot.style.top = (y1 + (y2 - y1) * p) + "%";
+    dot.style.opacity = p < .08 ? p / .08 : p > .92 ? (1 - p) / .08 : 1;
     dotAnim = requestAnimationFrame(frame);
   };
   dotAnim = requestAnimationFrame(frame);
@@ -722,16 +641,14 @@ function render() {
     ul.appendChild(li);
   });
 
-  /* Diagram state */
-  const sc = st.scene, active = new Set([...sc.on, ...sc.gold]);
+  /* Diagram state — overlay rings/chips on the scene image */
+  const sc = st.scene;
   NODE_IDS.forEach(id => {
-    const n = $("n-" + id);
-    n.classList.toggle("on", sc.on.includes(id));
-    n.classList.toggle("gold", sc.gold.includes(id));
-    n.classList.toggle("dim", active.size > 0 && !active.has(id));
+    const on = sc.on.includes(id), gold = !on && sc.gold.includes(id);
+    $("ring-" + id).className = "ring" + (on ? " on" : gold ? " on gold" : "");
+    $("chip-" + id).className = "chipLbl" + (on ? " on" : gold ? " on gold" : "");
   });
-  WIRE_IDS.forEach(id => $("w-" + id).classList.toggle("hot", sc.wires.includes(id)));
-  moveDot(sc.dot);
+  moveDot([...sc.on, ...sc.gold].find(id => id !== "server") || null);
 
   /* Pills + nav */
   const pills = $("pills"); pills.innerHTML = "";
